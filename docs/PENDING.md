@@ -4,7 +4,6 @@ Checkpoints from the [plan](superpowers/plans/2026-12-10-findoc-ai.md). Each one
 
 ## Tonight (submission 2026-12-10)
 
-- [ ] Checkpoint 2: page-wise PDF extraction with page metadata [core]
 - [ ] Checkpoint 3: page-aware chunking [core]
 - [ ] Checkpoint 4: Sentence Transformers + ChromaDB, raw search demo [core]
 - [ ] Checkpoint 5: RAG answer with page citations and refusal [core]
@@ -13,7 +12,8 @@ Checkpoints from the [plan](superpowers/plans/2026-12-10-findoc-ai.md). Each one
 - [ ] Checkpoint 8: metrics table + number check, CSV export
 - [ ] Checkpoint 9: Docker, pytest, README with screenshots (tag v1.0.0)
 - [ ] Checkpoint 10 (optional): OCR fallback with Tesseract
-- [ ] User: download a real annual report PDF into `data/samples/` (sites block scripted downloads)
+- [ ] Checkpoint 6 note: extracting the full report takes about 35 s, so upload needs a loading state (or background ingestion).
+- [ ] Checkpoint 8 risk: tables flatten into rows and lose their column headers. Infosys p.30 puts standalone and consolidated FY25/FY24 revenue on one line. The metrics prompt must handle this.
 
 ## After submission (suggestions)
 
