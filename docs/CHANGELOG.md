@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Page-wise PDF extraction (`findoc.extract`) with 1-based page numbers; empty pages kept and marked; non-PDFs raise `InvalidPDFError`. Infosys AR 2024-25: 369 pages, 1.18M chars, 35 s.
+- Page-aware chunking (`findoc.chunking`): up to 1000 chars, 150 overlap, cut between words, newlines kept, never crosses a page. Infosys AR 2024-25: 1512 chunks, median 4 per page.
 
 ## 0.1.0 - 2026-12-10
 

@@ -22,6 +22,19 @@ and `gemini-3.5-flash-lite` both answered. Flash-Lite is the fallback.
 Free-tier rate limits: unknown (search results were inconsistent). Check the
 AI Studio rate-limit page; a 429 means the daily quota is used up.
 
+## 2026-12-10: Citations use PDF page numbers, not printed ones
+
+Infosys AR 2024-25 PDF page 30 is printed as page 58. We cite the PDF page
+(what a viewer's page box and `#page=N` links use), because printed numbers
+are missing on some pages and restart between sections. The UI should say
+"PDF page".
+
+## 2026-12-10: Chunks of 1000 chars, 150 overlap, one page each
+
+Large enough to hold a table block with its row labels, small enough that
+the top 6 chunks fit easily in the prompt. Chunks never cross pages, so each
+has one citable page. Not tuned yet; the eval set should decide.
+
 ## 2026-12-10: Embeddings `all-MiniLM-L6-v2`, local
 
 Small (about 90 MB), fast on CPU, free, and well known. A finance-tuned or

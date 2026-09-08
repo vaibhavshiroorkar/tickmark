@@ -4,7 +4,6 @@ Checkpoints from the [plan](superpowers/plans/2026-12-10-findoc-ai.md). Each one
 
 ## Tonight (submission 2026-12-10)
 
-- [ ] Checkpoint 3: page-aware chunking [core]
 - [ ] Checkpoint 4: Sentence Transformers + ChromaDB, raw search demo [core]
 - [ ] Checkpoint 5: RAG answer with page citations and refusal [core]
 - [ ] Checkpoint 6: FastAPI upload, list and ask endpoints
@@ -19,5 +18,6 @@ Checkpoints from the [plan](superpowers/plans/2026-12-10-findoc-ai.md). Each one
 
 - Eval set of ~20 labelled questions for a measured resume line.
 - Table-aware extraction with pdfplumber `extract_tables`.
+- Prefix each chunk with its page's heading lines, so a chunk from the middle of a table keeps its column headers (seen on Infosys p.30, chunk c1).
 - Cross-period and cross-company comparison.
 - AWS EC2 + S3 deployment.
