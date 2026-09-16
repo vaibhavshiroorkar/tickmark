@@ -4,7 +4,6 @@ Checkpoints from the [plan](superpowers/plans/2026-12-10-findoc-ai.md). Each one
 
 ## Tonight (submission 2026-12-10)
 
-- [ ] Decide: add keyword (BM25) search next to vector search before checkpoint 5. Vector search missed the P&L pages for "consolidated revenue from operations" on Infosys.
 - [ ] Checkpoint 5: RAG answer with page citations and refusal [core]
 - [ ] Checkpoint 6: FastAPI upload, list and ask endpoints
 - [ ] Checkpoint 7: React UI (upload, doc picker, chat)

@@ -35,6 +35,27 @@ Large enough to hold a table block with its row labels, small enough that
 the top 6 chunks fit easily in the prompt. Chunks never cross pages, so each
 has one citable page. Not tuned yet; the eval set should decide.
 
+## 2026-12-10: Hybrid search (BM25 + vectors, fused by rank) as the default
+
+Measured with `scripts/compare_search.py` on Infosys AR 2024-25, 5 labelled
+questions, top 6 (a hit is relevant if its page contains the answer figure):
+
+| Query style | Vector: answered / relevant chunks | Hybrid: answered / relevant chunks |
+|---|---|---|
+| Full questions | 5/5, 13/30 | 5/5, 13/30 |
+| Short keywords | 3/5, 8/30 | 4/5, 12/30 |
+
+A tie on full questions, a clear win on short ones. Users and the metrics
+step both send short, exact-term queries, so hybrid is the default. Five
+questions is small; the eval set should confirm it.
+
+Fusion uses reciprocal rank (1 / (60 + rank)), because cosine and BM25
+scores are on different scales. BM25 uses Lucene's IDF: the classic Okapi IDF
+is zero for a term in half the chunks, which made exact matches score
+nothing in short documents (regression test in `tests/test_keyword.py`).
+`rank-bm25` 0.2.2 has had no release since 2022; it is small, pure Python,
+and easy to replace with `bm25s` if needed.
+
 ## 2026-12-10: Embeddings `all-MiniLM-L6-v2`, local
 
 Small (about 90 MB), fast on CPU, free, and well known. A finance-tuned or

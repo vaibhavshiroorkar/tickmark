@@ -1,18 +1,10 @@
 import pytest
-from langchain_huggingface import HuggingFaceEmbeddings
 
 from findoc.config import DEFAULT_EMBED_MODEL
 from findoc.extract import InvalidPDFError
 from findoc.ingest import ingest_pdf
 from findoc.registry import DocRegistry
 from findoc.store import VectorStore
-
-
-@pytest.fixture(scope="session")
-def embeddings():
-    # Loading the model is the slow part, so the whole test session shares one.
-    return HuggingFaceEmbeddings(model_name=DEFAULT_EMBED_MODEL,
-                                 encode_kwargs={"normalize_embeddings": True})
 
 
 @pytest.fixture
