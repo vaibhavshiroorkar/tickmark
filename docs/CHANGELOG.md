@@ -6,6 +6,8 @@
 - Page-aware chunking (`findoc.chunking`): up to 1000 chars, 150 overlap, cut between words, newlines kept, never crosses a page. Infosys AR 2024-25: 1512 chunks, median 4 per page.
 - Embeddings and vector search (`findoc.store`, `findoc.ingest`, `findoc.registry`): MiniLM vectors in a persistent Chroma collection (cosine), search filtered by document, content-hash doc ids so re-uploads are no-ops, full page text kept for the number check. Infosys AR 2024-25 ingests in 79 s; searches take 16-40 ms.
 - Hybrid search: BM25 keyword index (Lucene IDF, bigrams, Indian number tokens) fused with vector search by reciprocal rank. `scripts/compare_search.py` measures both on labelled questions.
+- RAG answers (`findoc.rag`, `findoc.llm`): Gemini via LangChain structured output returns answer, pages and an insufficient flag; citations to pages that were not retrieved are dropped; an answer with no valid citation becomes a refusal. Prompt tells the model to ignore instructions inside the PDF.
+- Finance glossary query expansion (`findoc.glossary`); retrieval eval now scores by chunk, 9 labelled questions.
 
 ## 0.1.0 - 2026-12-10
 

@@ -56,6 +56,32 @@ nothing in short documents (regression test in `tests/test_keyword.py`).
 `rank-bm25` 0.2.2 has had no release since 2022; it is small, pure Python,
 and easy to replace with `bm25s` if needed.
 
+## 2026-12-10: Retrieval scored by chunk, not page; finance glossary
+
+The checkpoint 5 demo refused "consolidated net profit" although the answer
+pages were retrieved. The retrieved chunks from those pages did not contain
+the figure: the report says "Profit attributable to owners of the Company
+26,713", and the answer chunk ranked 7th. The model was right to refuse.
+
+Two fixes:
+1. `scripts/compare_search.py` now scores by chunk text, since the model sees
+   chunks. Scoring by page had overstated retrieval quality.
+2. `findoc/glossary.py` appends report wording to the query ("net profit" ->
+   "profit for the year", "profit attributable to owners of the company").
+
+Measured, 9 labelled questions, answer chunk in top 6:
+vector 7/9, hybrid 7/9, hybrid + glossary 8/9. The failed demo question now
+ranks its answer chunk 1st, and Gemini answers it correctly with citations.
+Still missing: "total borrowings" (Infosys is debt-free; lease-liability
+pages crowd it out); the model refuses, which is the safe failure. Not tuned
+further, to avoid overfitting nine questions from one report.
+
+## 2026-12-10: Gemini temperature left at default
+
+Assumed: Google advises keeping Gemini 3-series models at their default
+temperature. Not checked for 3.5. Determinism matters less here because
+citations and figures are checked in code.
+
 ## 2026-12-10: Embeddings `all-MiniLM-L6-v2`, local
 
 Small (about 90 MB), fast on CPU, free, and well known. A finance-tuned or

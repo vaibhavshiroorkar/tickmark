@@ -1,9 +1,11 @@
 """Compare vector search and hybrid search on labelled queries.
 
-A hit counts as relevant if its page contains every answer string. This is a
-small seed of the evaluation set, not a benchmark.
+A hit counts as relevant if its chunk text contains every answer string.
+Scoring by page overstated quality: the model sees chunks, and a chunk from
+the right page can still lack the figure. This is a small seed of the
+evaluation set, not a benchmark.
 
-Usage: uv run python scripts/compare_search.py <doc_id>
+Usage: uv run python scripts/compare_search.py <doc_id> [k ...]
 """
 
 import sys
@@ -19,45 +21,42 @@ LABELLED = [
     ("What final dividend per share was recommended?", ["Final dividend", "22.00"]),
     ("What was the net profit for the year?", ["26,713"]),
     ("What is the employee attrition rate?", ["attrition"]),
+    # Failed in the checkpoint 5 demo: the report says "Profit attributable to
+    # owners of the Company", not "net profit".
+    ("What was the consolidated net profit for fiscal 2025 and how did it change "
+     "from fiscal 2024?", ["26,713"]),
+    ("consolidated net profit fiscal 2025", ["26,713"]),
+    # Infosys has no borrowings; the answer is that it is debt-free.
+    ("What were total borrowings at the end of fiscal 2025?", ["debt-free"]),
+    ("What was EBITDA or operating profit in fiscal 2025?", ["operating profit"]),
 ]
-K = 6
+def is_relevant(hit, must_have: list[str]) -> bool:
+    return all(m.lower() in hit.chunk.text.lower() for m in must_have)
 
 
-def first_relevant_rank(hits, relevant_pages: set[int]) -> int | None:
-    for rank, h in enumerate(hits, start=1):
-        if h.chunk.page_number in relevant_pages:
-            return rank
-    return None
-
-
-def main(doc_id: str) -> None:
+def main(doc_id: str, k: int, verbose: bool) -> None:
     s = get_settings()
     store = VectorStore(s.chroma_dir, s.embed_model)
-    pages = DocRegistry(s.docs_dir).page_texts(doc_id)
 
-    totals = {"vector": [0, 0], "hybrid": [0, 0]}  # [queries answered in top K, hits]
+    answered = {"vector": 0, "hybrid": 0}
     for question, must_have in LABELLED:
-        relevant = {n for n, t in pages.items()
-                    if all(m.lower() in t.lower() for m in must_have)}
-        print(f"\n{question}\n  answer pages: {sorted(relevant)}")
-        for name, hits in (("vector", store.search(doc_id, question, k=K)),
-                           ("hybrid", store.hybrid_search(doc_id, question, k=K))):
-            rank = first_relevant_rank(hits, relevant)
-            n_rel = sum(h.chunk.page_number in relevant for h in hits)
-            totals[name][0] += rank is not None
-            totals[name][1] += n_rel
-            pages_shown = " ".join(
-                f"p{h.chunk.page_number}{'*' if h.chunk.page_number in relevant else ''}"
-                for h in hits)
-            print(f"  {name:<7} first relevant rank: {rank or '-':<3} "
-                  f"relevant {n_rel}/{K}   {pages_shown}")
+        if verbose:
+            print(f"\n{question}")
+        for name, hits in (("vector", store.search(doc_id, question, k=k)),
+                           ("hybrid", store.hybrid_search(doc_id, question, k=k))):
+            ranks = [r for r, h in enumerate(hits, 1) if is_relevant(h, must_have)]
+            answered[name] += bool(ranks)
+            if verbose:
+                shown = " ".join(f"p{h.chunk.page_number}{'*' if is_relevant(h, must_have) else ''}"
+                                 for h in hits)
+                print(f"  {name:<7} first answer chunk at rank: {ranks[0] if ranks else '-':<3} {shown}")
 
     n = len(LABELLED)
-    print(f"\nTop-{K} summary over {n} questions (* = page contains the answer):")
-    for name, (answered, rel) in totals.items():
-        print(f"  {name:<7} questions with an answer page: {answered}/{n}, "
-              f"relevant chunks: {rel}/{n * K}")
+    print(f"k={k:<3} answer chunk in top k:  vector {answered['vector']}/{n}   "
+          f"hybrid {answered['hybrid']}/{n}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    ks = [int(a) for a in sys.argv[2:]] or [6]
+    for k in ks:
+        main(sys.argv[1], k, verbose=len(ks) == 1)

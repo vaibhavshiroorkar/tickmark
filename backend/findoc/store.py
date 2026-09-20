@@ -9,6 +9,7 @@ from langchain_core.embeddings import Embeddings
 from langchain_huggingface import HuggingFaceEmbeddings
 
 from findoc.chunking import Chunk
+from findoc.glossary import expand_query
 from findoc.keyword import KeywordIndex
 
 # Chroma rejects very large add() calls; 500 also keeps memory flat.
@@ -83,7 +84,11 @@ class VectorStore:
 
     def hybrid_search(self, doc_id: str, query: str, k: int = 6,
                       pool: int = 20) -> list[SearchHit]:
-        """Vector and keyword search, `pool` results each, fused by rank."""
+        """Vector and keyword search, `pool` results each, fused by rank.
+
+        The query is first expanded with report wording (see glossary.py).
+        """
+        query = expand_query(query)
         vector = self.search(doc_id, query, k=pool)
         keyword = self._keyword_index(doc_id).search(query, k=pool)
         v_ids = {h.chunk.chunk_id for h in vector}
