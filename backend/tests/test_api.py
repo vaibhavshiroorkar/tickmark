@@ -1,0 +1,115 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from findoc import api
+from findoc.llm import RawAnswer
+from findoc.registry import DocRegistry
+from findoc.store import VectorStore
+
+
+class StubLLM:
+    def __init__(self, reply=None, error=None):
+        self.reply, self.error = reply, error
+
+    def invoke(self, messages):
+        if self.error:
+            raise self.error
+        return self.reply
+
+
+@pytest.fixture
+def make_client(tmp_path, embeddings):
+    store = VectorStore(tmp_path / "chroma", "unused", embeddings=embeddings)
+    registry = DocRegistry(tmp_path / "docs")
+
+    def _make(llm=None):
+        api.app.dependency_overrides = {
+            api.get_store: lambda: store,
+            api.get_registry: lambda: registry,
+            api.get_llm: lambda: llm or StubLLM(
+                RawAnswer(answer="Net profit was 26,713 crore.", pages=[3],
+                          insufficient=False)),
+        }
+        return TestClient(api.app)
+
+    yield _make
+    api.app.dependency_overrides = {}
+
+
+def _upload(client, path, name="sample.pdf"):
+    with open(path, "rb") as f:
+        return client.post("/api/documents", files={"file": (name, f, "application/pdf")})
+
+
+def test_health(make_client):
+    assert make_client().get("/api/health").json()["status"] == "ok"
+
+
+def test_upload_then_list(make_client, sample_pdf):
+    client = make_client()
+    r = _upload(client, sample_pdf)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["pages"] == 3 and body["filename"] == "sample.pdf"
+    listed = client.get("/api/documents").json()
+    assert [d["doc_id"] for d in listed] == [body["doc_id"]]
+
+
+def test_upload_rejects_non_pdf_bytes(make_client, tmp_path):
+    fake = tmp_path / "fake.pdf"
+    fake.write_bytes(b"hello, not a pdf")
+    r = _upload(make_client(), fake)
+    assert r.status_code == 400
+    assert "PDF" in r.json()["detail"]
+
+
+def test_upload_rejects_wrong_extension(make_client, sample_pdf):
+    r = _upload(make_client(), sample_pdf, name="report.docx")
+    assert r.status_code == 400
+
+
+def test_ask_returns_answer_with_citations(make_client, sample_pdf):
+    client = make_client()
+    doc_id = _upload(client, sample_pdf).json()["doc_id"]
+    r = client.post(f"/api/documents/{doc_id}/ask", json={"question": "Net profit?"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["citations"] == [3]
+    assert body["insufficient"] is False
+    assert all({"page", "text", "source"} <= s.keys() for s in body["sources"])
+
+
+def test_ask_unknown_document_is_404(make_client):
+    r = make_client().post("/api/documents/nope/ask", json={"question": "Revenue?"})
+    assert r.status_code == 404
+
+
+def test_blank_question_is_422(make_client, sample_pdf):
+    client = make_client()
+    doc_id = _upload(client, sample_pdf).json()["doc_id"]
+    r = client.post(f"/api/documents/{doc_id}/ask", json={"question": "   "})
+    assert r.status_code == 422
+
+
+def test_gemini_quota_error_is_429(make_client, sample_pdf):
+    # LangChain wraps the SDK error, keeping the original as __cause__.
+    from google.genai.errors import ClientError
+    from langchain_google_genai.chat_models import ChatGoogleGenerativeAIError
+
+    sdk = ClientError(429, {"error": {"message": "quota", "status": "RESOURCE_EXHAUSTED"}})
+    err = ChatGoogleGenerativeAIError("Error calling model")
+    err.__cause__ = sdk
+    client = make_client(StubLLM(error=err))
+    doc_id = _upload(client, sample_pdf).json()["doc_id"]
+    r = client.post(f"/api/documents/{doc_id}/ask", json={"question": "Revenue?"})
+    assert r.status_code == 429
+    assert "quota" in r.json()["detail"].lower()
+
+
+def test_source_pdf_is_served(make_client, sample_pdf):
+    client = make_client()
+    doc_id = _upload(client, sample_pdf).json()["doc_id"]
+    r = client.get(f"/api/documents/{doc_id}/pdf")
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "application/pdf"
+    assert r.content.startswith(b"%PDF-")

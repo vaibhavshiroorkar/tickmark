@@ -14,7 +14,7 @@ FinDoc AI accepts uploaded files, loads a downloaded model and holds an API key.
 |---|---|---|---|
 | Key committed to git | Verified risk | `.env` gitignored; `.env.example` holds a placeholder | Done |
 | Key leaked in logs or URLs | Assumed | Key sent in the `x-goog-api-key` header, never printed | Done (check script) |
-| Malicious or huge PDF crashes or exhausts the server | Assumed | Size limit, PDF check, extraction errors return 400 | Planned (checkpoint 6) |
+| Malicious or huge PDF crashes or exhausts the server | Assumed | 50 MB limit (413), `%PDF-` magic-byte check, unreadable PDFs return 400; client path stripped from filenames. No page-count or time limit yet | Partly done (verified by tests) |
 | Prompt injection inside a PDF steers the LLM | Assumed | Answers must cite retrieved pages; numbers checked against pages; no tools given to the LLM | Partly planned |
 | Downloaded embedding model is tampered with | Assumed low | Pulled from the official Hugging Face repo by name | Open |
 | API open to anyone on the network | Verified (no auth) | Bind to localhost for dev; auth is a non-goal for v1 | Accepted for v1 |

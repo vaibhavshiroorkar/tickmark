@@ -11,7 +11,6 @@ Usage: uv run python scripts/compare_search.py <doc_id> [k ...]
 import sys
 
 from findoc.config import get_settings
-from findoc.registry import DocRegistry
 from findoc.store import VectorStore
 
 # (question, strings the answer page must contain). Infosys AR 2024-25.
@@ -23,13 +22,17 @@ LABELLED = [
     ("What is the employee attrition rate?", ["attrition"]),
     # Failed in the checkpoint 5 demo: the report says "Profit attributable to
     # owners of the Company", not "net profit".
-    ("What was the consolidated net profit for fiscal 2025 and how did it change "
-     "from fiscal 2024?", ["26,713"]),
+    (("What was the consolidated net profit for fiscal 2025 and how did it change "
+      "from fiscal 2024?"), ["26,713"]),
     ("consolidated net profit fiscal 2025", ["26,713"]),
     # Infosys has no borrowings; the answer is that it is debt-free.
     ("What were total borrowings at the end of fiscal 2025?", ["debt-free"]),
     ("What was EBITDA or operating profit in fiscal 2025?", ["operating profit"]),
+    # Refused in the checkpoint 6 API demo although p10, p37, p78, p124 state it.
+    ("How many employees did Infosys have at the end of fiscal 2025?", ["3,23,578"]),
 ]
+
+
 def is_relevant(hit, must_have: list[str]) -> bool:
     return all(m.lower() in hit.chunk.text.lower() for m in must_have)
 

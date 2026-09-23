@@ -7,6 +7,7 @@ BM25 scores exact token matches, so the two complement each other.
 
 import math
 import re
+from itertools import pairwise
 
 from rank_bm25 import BM25Okapi
 
@@ -36,7 +37,7 @@ def tokenize(text: str) -> list[str]:
     and BM25's IDF already gives common words little weight.
     """
     words = _TOKEN.findall(text.lower())
-    return words + [f"{a}_{b}" for a, b in zip(words, words[1:])]
+    return words + [f"{a}_{b}" for a, b in pairwise(words)]
 
 
 class KeywordIndex:
