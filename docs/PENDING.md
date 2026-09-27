@@ -4,12 +4,12 @@ Checkpoints from the [plan](superpowers/plans/2026-12-10-findoc-ai.md). Each one
 
 ## Tonight (submission 2026-12-10)
 
-- [ ] Checkpoint 6: FastAPI upload, list and ask endpoints
 - [ ] Checkpoint 7: React UI (upload, doc picker, chat)
 - [ ] Checkpoint 8: metrics table + number check, CSV export
 - [ ] Checkpoint 9: Docker, pytest, README with screenshots (tag v1.0.0)
 - [ ] Checkpoint 10 (optional): OCR fallback with Tesseract
-- [ ] Checkpoint 6 note: extracting the full report takes about 35 s, so upload needs a loading state (or background ingestion).
+- [ ] Checkpoint 7 note: uploading the full Infosys report takes about 80 s (83-page report: 16 s). The UI needs a clear loading state.
+- [ ] False refusal: "How many employees ... fiscal 2025?" refused although 3,23,578 is on p10, p37, p78, p124. Added to `compare_search.py`; check after the UI if time allows.
 - [ ] Checkpoint 8 risk: tables flatten into rows and lose their column headers. Infosys p.30 puts standalone and consolidated FY25/FY24 revenue on one line. The metrics prompt must handle this.
 
 ## After submission (suggestions)
