@@ -8,6 +8,7 @@
 - Hybrid search: BM25 keyword index (Lucene IDF, bigrams, Indian number tokens) fused with vector search by reciprocal rank. `scripts/compare_search.py` measures both on labelled questions.
 - RAG answers (`findoc.rag`, `findoc.llm`): Gemini via LangChain structured output returns answer, pages and an insufficient flag; citations to pages that were not retrieved are dropped; an answer with no valid citation becomes a refusal. Prompt tells the model to ignore instructions inside the PDF.
 - REST API (`findoc.api`): upload (PDF only, 50 MB limit, magic-byte check), list, ask, and source-PDF endpoints. Gemini quota and overload errors map to 429 and 503 with plain messages. Startup warm-up cuts the first question from 33 s to about 3 s.
+- React UI (`frontend/`, Vite): upload with elapsed-time status, report picker, per-report question thread, figures marked in answers, page-citation tabs that open the PDF at that page beside the answer with the passages used, refusal state, error banner, responsive down to mobile. Fonts bundled (no Google Fonts requests).
 - Finance glossary query expansion (`findoc.glossary`); retrieval eval now scores by chunk, 9 labelled questions.
 
 ## 0.1.0 - 2026-12-10
