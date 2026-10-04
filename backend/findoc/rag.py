@@ -7,10 +7,11 @@ cite correctly on its own.
 
 import argparse
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from findoc.numcheck import unverified_numbers
 from findoc.store import SearchHit
 
 INSUFFICIENT_MESSAGE = "This report does not contain enough evidence to answer that."
@@ -39,6 +40,7 @@ class Answer:
     citations: list[int]
     insufficient: bool
     sources: list[SearchHit]
+    unverified: list[str] = field(default_factory=list)  # figures not on cited pages
 
 
 def build_messages(question: str, hits: list[SearchHit]) -> list:
@@ -51,8 +53,13 @@ def _refusal(hits: list[SearchHit]) -> Answer:
     return Answer(INSUFFICIENT_MESSAGE, [], True, hits)
 
 
-def answer_question(store, llm, doc_id: str, question: str, k: int = 6) -> Answer:
-    """`store` needs hybrid_search(); `llm` needs invoke(messages) -> RawAnswer."""
+def answer_question(store, llm, doc_id: str, question: str, k: int = 6,
+                    page_texts: dict[int, str] | None = None) -> Answer:
+    """`store` needs hybrid_search(); `llm` needs invoke(messages) -> RawAnswer.
+
+    With `page_texts` (full text of every page), figures in the answer that are
+    not printed on a cited page are listed in `unverified`.
+    """
     hits = store.hybrid_search(doc_id, question, k=k)
     if not hits:
         return _refusal(hits)
@@ -68,7 +75,9 @@ def answer_question(store, llm, doc_id: str, question: str, k: int = 6) -> Answe
     if not citations:
         # An answer we cannot tie to a retrieved page is treated as a guess.
         return _refusal(hits)
-    return Answer(raw.answer.strip(), citations, False, hits)
+    answer = raw.answer.strip()
+    unverified = unverified_numbers(answer, page_texts, citations) if page_texts else []
+    return Answer(answer, citations, False, hits, unverified)
 
 
 def _demo() -> None:

@@ -37,6 +37,11 @@ export const askQuestion = (docId, question) =>
     body: JSON.stringify({ question }),
   });
 
+export const getMetrics = (docId, refresh = false) =>
+  request(`/api/documents/${docId}/metrics${refresh ? "?refresh=true" : ""}`);
+
+export const metricsCsvUrl = (docId) => `/api/documents/${docId}/metrics.csv`;
+
 // #page=N opens that page in the PDF viewers built into Chrome, Edge and
 // Firefox. view=FitH asks for fit-to-width; some viewers ignore it (the
 // Claude app's browser pane did), so the passages panel shows the text too.

@@ -10,7 +10,8 @@ export default function App() {
   const [docs, setDocs] = useState([]);
   const [activeId, setActiveId] = useState(null);
   const [threads, setThreads] = useState({}); // doc_id -> messages, kept per report
-  const [active, setActive] = useState(null); // { messageId, page } shown in the source pane
+  // What the source pane shows: { page, passages, messageId? }
+  const [active, setActive] = useState(null);
   const [uploading, setUploading] = useState(null); // filename while an upload runs
   const [error, setError] = useState(null);
 
@@ -25,7 +26,12 @@ export default function App() {
 
   const messages = threads[activeId] ?? [];
   const doc = docs.find((d) => d.doc_id === activeId);
-  const activeMsg = messages.find((m) => m.id === active?.messageId);
+
+  // Opens a page cited by an answer, with the passages the model saw from it.
+  function citeFromAnswer(msg, page) {
+    const passages = msg.sources.filter((s) => s.page === page).map((s) => s.text);
+    setActive({ messageId: msg.id, page, passages });
+  }
 
   const updateMessage = (docId, id, patch) =>
     setThreads((t) => ({
@@ -60,7 +66,9 @@ export default function App() {
       const res = await askQuestion(docId, question);
       updateMessage(docId, id, { status: "done", ...res });
       // Open the first cited page so the evidence is visible straight away.
-      if (!res.insufficient && res.citations.length) setActive({ messageId: id, page: res.citations[0] });
+      if (!res.insufficient && res.citations.length) {
+        citeFromAnswer({ id, ...res }, res.citations[0]);
+      }
     } catch (e) {
       updateMessage(docId, id, { status: "error", error: e.message });
     }
@@ -88,9 +96,10 @@ export default function App() {
             messages={messages}
             active={active}
             onAsk={handleAsk}
-            onCite={(messageId, page) => setActive({ messageId, page })}
+            onCite={(messageId, page) => citeFromAnswer(messages.find((m) => m.id === messageId), page)}
+            onOpenPage={(page) => setActive({ page, passages: [] })}
           />
-          <SourcePane docId={activeId} message={activeMsg} page={active?.page} />
+          <SourcePane docId={activeId} page={active?.page} passages={active?.passages} />
         </div>
       </div>
     </div>

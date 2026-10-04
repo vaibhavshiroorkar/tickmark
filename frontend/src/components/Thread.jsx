@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Figures from "./Figures.jsx";
+import Snapshot from "./Snapshot.jsx";
 
 const STARTERS = [
   "What was consolidated revenue from operations this year?",
@@ -31,6 +32,12 @@ function Exchange({ msg, activePage, onCite }) {
       {msg.status === "done" && !msg.insufficient && (
         <div className="answer">
           <p><Figures text={msg.answer} /></p>
+          {msg.unverified?.length > 0 && (
+            <p className="unchecked-note">
+              Not printed on the cited pages: {msg.unverified.join(", ")}. The model may have
+              worked these out or taken them from elsewhere. Check before using.
+            </p>
+          )}
           <div className="cites" aria-label="Source pages">
             {msg.citations.map((p) => (
               <button
@@ -49,7 +56,7 @@ function Exchange({ msg, activePage, onCite }) {
   );
 }
 
-export default function Thread({ doc, messages, active, onAsk, onCite }) {
+export default function Thread({ doc, messages, active, onAsk, onCite, onOpenPage }) {
   const [draft, setDraft] = useState("");
   const end = useRef(null);
   const busy = messages.some((m) => m.status === "pending");
@@ -81,6 +88,7 @@ export default function Thread({ doc, messages, active, onAsk, onCite }) {
       </header>
 
       <div className="exchanges" aria-live="polite">
+        <Snapshot docId={doc.doc_id} onOpenPage={onOpenPage} />
         {messages.length === 0 && (
           <div className="starters">
             <p className="muted">Try one of these, or ask your own:</p>

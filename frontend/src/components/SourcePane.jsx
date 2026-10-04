@@ -1,17 +1,15 @@
 import { pdfUrl } from "../api.js";
 
-// Shows the cited PDF page next to the answer, plus the exact passages the
-// model was given, so an analyst can check a figure without leaving the app.
-export default function SourcePane({ docId, message, page }) {
-  if (!docId || !message || !page) {
+// Shows a PDF page next to the answer or metric that cites it, plus the
+// exact passages the model was given from that page, when there are any.
+export default function SourcePane({ docId, page, passages = [] }) {
+  if (!docId || !page) {
     return (
       <section className="source empty" aria-label="Source">
-        <p>Click a page number under an answer to open that page here.</p>
+        <p>Click a page number under an answer, or in the snapshot, to open that page here.</p>
       </section>
     );
   }
-
-  const passages = message.sources.filter((s) => s.page === page);
 
   return (
     <section className="source" aria-label={`Source, PDF page ${page}`}>
@@ -24,7 +22,7 @@ export default function SourcePane({ docId, message, page }) {
       {passages.length > 0 && (
         <details className="passages" open>
           <summary>Passages from this page the answer used ({passages.length})</summary>
-          {passages.map((s, i) => <pre key={i}>{s.text}</pre>)}
+          {passages.map((text, i) => <pre key={i}>{text}</pre>)}
         </details>
       )}
     </section>

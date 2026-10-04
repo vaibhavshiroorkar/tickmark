@@ -5,7 +5,8 @@ Checkpoints from the [plan](superpowers/plans/2026-12-10-findoc-ai.md). Each one
 ## Tonight (submission 2026-12-10)
 
 - [ ] Verify upload through the UI by hand (the browser pane cannot pick local files; upload itself is verified through the API).
-- [ ] Checkpoint 8: metrics table + number check, CSV export
+- [ ] Snapshot through the UI: code done and tested; the live run hit 503/429 on all three Gemini models. Retry when Gemini recovers.
+- [ ] Gemini quota for submission and interviews: Flash's 20/day is too small to demo on. Options: wait for the reset (about 13:30 IST), use a second free project's key, or a paid tier (needs the user's approval).
 - [ ] Checkpoint 9: Docker, pytest, README with screenshots (tag v1.0.0)
 - [ ] Checkpoint 10 (optional): OCR fallback with Tesseract
 - [ ] False refusal: "How many employees ... fiscal 2025?" refused although 3,23,578 is on p10, p37, p78, p124. Added to `compare_search.py`; check after the UI if time allows.

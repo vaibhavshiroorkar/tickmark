@@ -9,8 +9,11 @@ from dotenv import load_dotenv
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ENV_FILE = REPO_ROOT / ".env"
 
-# Chosen in checkpoint 1 from the models this key can call. Override with GEMINI_MODEL.
-DEFAULT_GEMINI_MODEL = "gemini-3.5-flash"
+# Tried in order; see DECISIONS.md. Flash-Lite first: it matched Flash on the
+# snapshot, and Flash's free tier is only 20 requests a day (verified 2026-12-10).
+# Override with GEMINI_MODEL and GEMINI_FALLBACK_MODELS (comma-separated).
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_FALLBACK_MODELS = ("gemini-3.5-flash", "gemini-3.8-flash")
 DEFAULT_EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 
@@ -20,6 +23,7 @@ class Settings:
     gemini_model: str
     data_dir: Path
     embed_model: str
+    gemini_fallback_models: tuple[str, ...] = DEFAULT_FALLBACK_MODELS
 
     @property
     def chroma_dir(self) -> Path:
@@ -40,9 +44,12 @@ def get_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
         raise RuntimeError("GEMINI_API_KEY is not set (put it in the repo-root .env file)")
 
     data_dir = Path(os.environ.get("FINDOC_DATA_DIR") or REPO_ROOT / "data")
+    fallbacks = os.environ.get("GEMINI_FALLBACK_MODELS")
     return Settings(
         gemini_api_key=key,
         gemini_model=os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL),
         data_dir=data_dir,
         embed_model=os.environ.get("FINDOC_EMBED_MODEL", DEFAULT_EMBED_MODEL),
+        gemini_fallback_models=(tuple(m.strip() for m in fallbacks.split(",") if m.strip())
+                                if fallbacks is not None else DEFAULT_FALLBACK_MODELS),
     )

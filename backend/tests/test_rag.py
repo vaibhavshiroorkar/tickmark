@@ -76,6 +76,14 @@ def test_prompt_labels_context_with_pages():
     assert "What was net profit?" in prompt
 
 
+def test_figures_not_on_cited_pages_are_flagged():
+    llm = StubLLM(RawAnswer(answer="Net profit was 26,713 crore, up 1.8%.", pages=[3],
+                            insufficient=False))
+    pages = {3: "Net profit for the year 26,713 crore. 26,233 last year."}
+    a = answer_question(STORE, llm, "d", "Net profit?", page_texts=pages)
+    assert a.unverified == ["1.8"]
+
+
 def test_unparseable_llm_output_fails_loudly():
     with pytest.raises(LLMOutputError):
         answer_question(STORE, StubLLM(None), "d", "Revenue?")

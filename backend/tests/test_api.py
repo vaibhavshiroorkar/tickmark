@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 
 from findoc import api
 from findoc.llm import RawAnswer
+from findoc.metrics import METRICS, MetricExtraction, MetricsExtraction
 from findoc.registry import DocRegistry
 from findoc.store import VectorStore
 
@@ -17,10 +18,23 @@ class StubLLM:
         return self.reply
 
 
+class CountingMetricLLM:
+    """Returns net profit from the fixture's page 3 for every metric; counts calls."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def invoke(self, messages):
+        self.calls += 1
+        return MetricsExtraction(metrics=[MetricExtraction(
+            name=METRICS[0].name, value="26,713", unit="₹ crore", period="fiscal 2025", page=3)])
+
+
 @pytest.fixture
 def make_client(tmp_path, embeddings):
     store = VectorStore(tmp_path / "chroma", "unused", embeddings=embeddings)
     registry = DocRegistry(tmp_path / "docs")
+    metric_llm = CountingMetricLLM()
 
     def _make(llm=None):
         api.app.dependency_overrides = {
@@ -29,6 +43,7 @@ def make_client(tmp_path, embeddings):
             api.get_llm: lambda: llm or StubLLM(
                 RawAnswer(answer="Net profit was 26,713 crore.", pages=[3],
                           insufficient=False)),
+            api.get_metric_llm: lambda: metric_llm,
         }
         return TestClient(api.app)
 
@@ -76,6 +91,7 @@ def test_ask_returns_answer_with_citations(make_client, sample_pdf):
     body = r.json()
     assert body["citations"] == [3]
     assert body["insufficient"] is False
+    assert body["unverified"] == []  # 26,713 is printed on page 3 of the fixture
     assert all({"page", "text", "source"} <= s.keys() for s in body["sources"])
 
 
@@ -104,6 +120,28 @@ def test_gemini_quota_error_is_429(make_client, sample_pdf):
     r = client.post(f"/api/documents/{doc_id}/ask", json={"question": "Revenue?"})
     assert r.status_code == 429
     assert "quota" in r.json()["detail"].lower()
+
+
+def test_metrics_are_extracted_once_then_cached(make_client, sample_pdf):
+    client = make_client()
+    doc_id = _upload(client, sample_pdf).json()["doc_id"]
+    first = client.get(f"/api/documents/{doc_id}/metrics").json()
+    assert len(first) == len(METRICS)
+    assert first[0]["verified"] is True  # 26,713 is printed on page 3
+    metric_llm = api.app.dependency_overrides[api.get_metric_llm]()
+    calls = metric_llm.calls
+    assert client.get(f"/api/documents/{doc_id}/metrics").json() == first
+    assert metric_llm.calls == calls  # served from cache
+
+
+def test_metrics_csv_download(make_client, sample_pdf):
+    client = make_client()
+    doc_id = _upload(client, sample_pdf).json()["doc_id"]
+    r = client.get(f"/api/documents/{doc_id}/metrics.csv")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/csv")
+    assert 'filename="sample-snapshot.csv"' in r.headers["content-disposition"]
+    assert r.text.lstrip("﻿").startswith("metric,value,unit")
 
 
 def test_source_pdf_is_served(make_client, sample_pdf):

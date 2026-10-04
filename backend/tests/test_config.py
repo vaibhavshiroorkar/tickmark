@@ -19,6 +19,12 @@ def test_get_settings_reads_env(monkeypatch, tmp_path):
     assert s.embed_model == "sentence-transformers/all-MiniLM-L6-v2"
 
 
+def test_fallback_models_parse_from_comma_list(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("GEMINI_FALLBACK_MODELS", " a , b,, ")
+    assert config.get_settings(env_file=None).gemini_fallback_models == ("a", "b")
+
+
 def test_missing_key_raises(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     with pytest.raises(RuntimeError, match="GEMINI_API_KEY is not set"):

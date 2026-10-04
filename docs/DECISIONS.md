@@ -76,6 +76,28 @@ Still missing: "total borrowings" (Infosys is debt-free; lease-liability
 pages crowd it out); the model refuses, which is the safe failure. Not tuned
 further, to avoid overfitting nine questions from one report.
 
+## 2026-12-10: Gemini free-tier limits; Flash-Lite first, with fallbacks
+
+Verified from the 429 responses on 2026-12-10:
+- `gemini-3.5-flash` free tier: 5 requests a minute and **20 requests a day**
+  per model (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`, value 20;
+  the quota is reported against `gemini-3.6-flash`). Daily quotas reset at
+  midnight Pacific, about 13:30 IST.
+- `gemini-3.8-flash`, `3.7-flash` and `3.1-flash-lite` returned 503 "high
+  demand" repeatedly; `3.5-flash-lite` intermittently.
+
+Changes:
+1. The snapshot makes one Gemini call for all five metrics instead of five
+   parallel calls. Five calls used a whole minute's quota and failed in the UI.
+2. Default model `gemini-3.5-flash-lite`, then `gemini-3.5-flash`, then
+   `gemini-3.8-flash` via LangChain `with_fallbacks`, one retry each.
+   Flash-Lite matched Flash on the Infosys snapshot (4/4 values correct and
+   verified, single call, 6.4 s). Its chat answers were correct but wordier
+   (one needless "crore or million" hedge). Flash-Lite's daily limit: unknown.
+
+What would change this: a paid tier (not approved; free tiers only), or
+Flash-Lite quality falling short on the eval set.
+
 ## 2026-12-10: Gemini temperature left at default
 
 Assumed: Google advises keeping Gemini 3-series models at their default
