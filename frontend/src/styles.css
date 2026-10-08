@@ -43,7 +43,7 @@ button, textarea { font: inherit; color: inherit; }
 /* Layout: reports | thread | source */
 .app { display: grid; grid-template-columns: 17rem 1fr; height: 100%; }
 .workspace { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.panes { display: grid; grid-template-columns: minmax(22rem, 1fr) minmax(24rem, 1.1fr); flex: 1; min-height: 0; }
+.panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); flex: 1; min-height: 0; }
 
 /* Sidebar */
 .sidebar {
@@ -161,7 +161,7 @@ button, textarea { font: inherit; color: inherit; }
 
 /* Snapshot */
 .snapshot { border: 1px solid var(--rule); background: #fff; padding: 0.9rem 1rem; margin-bottom: 0.5rem; max-width: 46rem; }
-.snapshot-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.snapshot-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; }
 .snapshot-head h3 { margin: 0; font-size: var(--s0); font-weight: 650; }
 .snapshot-actions { display: flex; gap: 1rem; font-size: var(--s-1); }
 .snapshot-actions a, .linkish { color: var(--ink-soft); }
@@ -176,8 +176,10 @@ button, textarea { font: inherit; color: inherit; }
 .snapshot th, .snapshot td { text-align: left; padding: 0.45rem 0.5rem 0.45rem 0; border-top: 1px solid var(--rule); vertical-align: top; }
 .snapshot thead th { border-top: 0; color: var(--ink-soft); font-weight: 600; }
 .snapshot tbody th { font-weight: 600; }
-.snapshot .num { text-align: right; padding-right: 1rem; font-family: var(--serif); font-size: var(--s0); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.snapshot .unit { font-family: var(--sans); font-size: var(--s-1); color: var(--ink-soft); }
+.snapshot .num { font-family: var(--serif); font-size: var(--s0); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.snapshot .unit { font-size: var(--s-1); color: var(--ink-soft); white-space: nowrap; }
+.snapshot .period { display: block; color: var(--ink-soft); }
+.snapshot td:last-child { width: 1%; }
 .label-in-report { display: block; font-weight: 400; color: var(--ink-soft); }
 .snapshot .missing { color: var(--refused); }
 .snapshot .cite { white-space: nowrap; }

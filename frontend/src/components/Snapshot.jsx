@@ -39,7 +39,7 @@ export default function Snapshot({ docId, onOpenPage }) {
       {state.status === "done" && (
         <table>
           <thead>
-            <tr><th>Metric</th><th className="num">Value</th><th>Period</th><th>Check</th></tr>
+            <tr><th>Metric</th><th>Value</th><th>Source</th></tr>
           </thead>
           <tbody>
             {state.rows.map((m) => (
@@ -52,24 +52,26 @@ export default function Snapshot({ docId, onOpenPage }) {
                 </th>
                 {m.value ? (
                   <>
-                    <td className="num">
-                      <Figures text={m.value} /> <span className="unit">{m.unit}</span>
+                    <td>
+                      <span className="num"><Figures text={m.value} /></span>{" "}
+                      <span className="unit">{m.unit}</span>
+                      <span className="period">{m.period}{m.basis ? `, ${m.basis}` : ""}</span>
                     </td>
-                    <td>{m.period}{m.basis ? `, ${m.basis}` : ""}</td>
                     <td>
                       {m.page && (
                         <button
                           className={m.verified ? "cite" : "cite unchecked"}
                           onClick={() => onOpenPage(m.page)}
+                          aria-label={`PDF page ${m.page}: value ${m.verified ? "found" : "not found"} on this page`}
                           title={m.verified ? "Value is printed on this page" : "Value was not found on this page"}
                         >
-                          {m.verified ? "Checked" : "Not found"} on p. {m.page}
+                          p. {m.page}{m.verified ? "" : " not found"}
                         </button>
                       )}
                     </td>
                   </>
                 ) : (
-                  <td colSpan={3} className="missing">{m.note || "Not found in this report."}</td>
+                  <td colSpan={2} className="missing">{m.note || "Not found in this report."}</td>
                 )}
               </tr>
             ))}
