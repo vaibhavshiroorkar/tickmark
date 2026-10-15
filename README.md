@@ -1,31 +1,99 @@
 # FinDoc AI
 
-Annual report in, cited answers and a checked metrics table out.
+Annual report in, analyst-ready company snapshot out.
 
-Upload a company's annual report (PDF). Ask questions and get answers that cite
-the pages they came from. When the report does not contain the answer, FinDoc
-says so instead of guessing.
+Upload a company's annual report (PDF). FinDoc builds a snapshot of the key
+figures (revenue, operating profit, net profit, EPS, borrowings), each with its
+unit, period and page, and checks that every value is printed on the page it
+cites. Then you can ask questions in plain English. Answers cite their pages,
+and any figure that is not on a cited page is flagged. When the report does not
+hold the answer, FinDoc says so instead of guessing.
 
-Status: in development (v0.1.0). See [docs/PENDING.md](docs/PENDING.md).
+![Snapshot, a cited answer, and the cited page open beside it](docs/screenshots/answer-with-source.jpg)
+
+## How it works
+
+1. **Extract** each page's text with pdfplumber, keeping PDF page numbers.
+2. **Chunk** into 1000-character passages that never cross a page.
+3. **Search** with both embeddings (all-MiniLM-L6-v2 in ChromaDB) and BM25
+   keywords, merged with reciprocal rank fusion. A small finance glossary adds
+   report wording ("net profit" also searches "profit for the year").
+4. **Answer** with Gemini through LangChain, as structured output: the answer,
+   the pages it used, and whether the context was insufficient.
+5. **Check in code, not in the model.** Citations to pages that were not
+   retrieved are dropped. Each figure in the answer must be printed on a cited
+   page, or it is flagged.
+
+The snapshot uses the same search and one structured Gemini call for all five
+metrics. `verified` is set by code. Export it as CSV.
+
+## Results on the Infosys 2024-25 report (369 pages)
+
+Verified in the UI on 2026-12-10:
+
+| Metric | Value | PDF page | Checked |
+|---|---|---|---|
+| Revenue from operations | 1,62,990 crore | 30 | yes |
+| Operating profit | 34,424 crore | 346 | yes |
+| Net profit | 26,750 crore | 276 | yes |
+| Basic EPS | 64.50 per share | 277 | yes |
+| Total borrowings | none: debt is lease liabilities only | 262 | not applicable |
+
+Off-topic questions (the FIFA World Cup, a fiscal 2030 forecast) are refused.
+Hybrid search found the answer passage for 8 of 9 labelled questions, against
+7 of 9 for vector search alone (`backend/scripts/compare_search.py`). Known
+miss: the employee count gets a false refusal.
 
 ## Run
 
-Needs Python 3.12 via [uv](https://docs.astral.sh/uv/) and a Gemini API key.
+Needs Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 24, and a free
+Gemini API key in `.env`:
 
 ```powershell
-copy .env.example .env   # then put your GEMINI_API_KEY in .env
-cd backend; uv sync; uv run python scripts/check_gemini.py
+copy .env.example .env
+```
+
+Backend (port 8000):
+
+```powershell
+cd backend; uv sync; uv run uvicorn findoc.api:app --port 8000
+```
+
+Frontend (opens on http://localhost:5173):
+
+```powershell
+cd frontend; npm install; npm run dev
+```
+
+With Docker, both in one command, on http://localhost:8080 (not yet verified:
+the Docker engine would not start on the build machine):
+
+```powershell
+docker compose up --build
 ```
 
 ## Test
 
+All checks (lock file, lint, tests, frontend build):
+
 ```powershell
-cd backend; uv run pytest
+powershell -File scripts/ci_local.ps1
 ```
+
+## Limits
+
+- Gemini's free tier allows 5 requests a minute, and 20 a day on
+  `gemini-3.5-flash`. FinDoc uses Flash-Lite first and falls back to other
+  models. See [docs/DECISIONS.md](docs/DECISIONS.md).
+- Table rows lose their column headers in plain-text extraction, so the model
+  can misread which column a figure is from. The page check catches values that
+  are not on the page, but not a value taken from the wrong column.
+- Scanned (image-only) pages have no text yet. OCR is planned.
 
 ## Docs
 
 - Design: [docs/superpowers/specs/2026-12-10-findoc-ai-design.md](docs/superpowers/specs/2026-12-10-findoc-ai-design.md)
-- Plan: [docs/superpowers/plans/2026-12-10-findoc-ai.md](docs/superpowers/plans/2026-12-10-findoc-ai.md)
 - Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Open work: [docs/PENDING.md](docs/PENDING.md)
+- Changes: [docs/CHANGELOG.md](docs/CHANGELOG.md)
 - Security: [docs/SECURITY.md](docs/SECURITY.md)

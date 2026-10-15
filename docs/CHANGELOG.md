@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-10
+
+- Dockerfiles for backend (CPU PyTorch, Tesseract, embedding model baked in, non-root user) and frontend (nginx serving the build and proxying `/api`), plus `docker-compose.yml`. Not yet built: Docker Desktop would not start.
+- PyTorch pinned to the CPU-only index: the lockfile had 15 NVIDIA CUDA packages, now 0.
+- `scripts/ci_local.ps1`: lock check, ruff, pytest, frontend install and build.
+- Answer prompt: never label a figure (standalone, consolidated, IFRS, a year) unless the context states it, and give only the figure asked for. Fixed a net profit answer that added a mislabelled second figure.
+- README with screenshots, results on the Infosys report, and known limits.
+
 - Page-wise PDF extraction (`findoc.extract`) with 1-based page numbers; empty pages kept and marked; non-PDFs raise `InvalidPDFError`. Infosys AR 2024-25: 369 pages, 1.18M chars, 35 s.
 - Page-aware chunking (`findoc.chunking`): up to 1000 chars, 150 overlap, cut between words, newlines kept, never crosses a page. Infosys AR 2024-25: 1512 chunks, median 4 per page.
 - Embeddings and vector search (`findoc.store`, `findoc.ingest`, `findoc.registry`): MiniLM vectors in a persistent Chroma collection (cosine), search filtered by document, content-hash doc ids so re-uploads are no-ops, full page text kept for the number check. Infosys AR 2024-25 ingests in 79 s; searches take 16-40 ms.

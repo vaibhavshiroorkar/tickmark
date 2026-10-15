@@ -6,10 +6,10 @@ Checkpoints from the [plan](superpowers/plans/2026-12-10-findoc-ai.md). Each one
 
 - [ ] Verify upload through the UI by hand (the browser pane cannot pick local files; upload itself is verified through the API).
 - [ ] Gemini quota for submission and interviews: Flash's 20/day is too small to demo on. Options: wait for the reset (about 13:30 IST), use a second free project's key, or a paid tier (needs the user's approval).
-- [ ] Checkpoint 9: Docker, pytest, README with screenshots (tag v1.0.0)
+- [ ] Build and run `docker compose up --build` once Docker Desktop starts (it exited twice on launch on 2026-12-10). Dockerfiles, nginx config and compose are written but unverified; README says so.
 - [ ] Checkpoint 10 (optional): OCR fallback with Tesseract
 - [ ] False refusal: "How many employees ... fiscal 2025?" refused although 3,23,578 is on p10, p37, p78, p124. Added to `compare_search.py`; check after the UI if time allows.
-- [ ] Checkpoint 8 risk: tables flatten into rows and lose their column headers. Infosys p.30 puts standalone and consolidated FY25/FY24 revenue on one line. The metrics prompt must handle this.
+- [ ] Tables flatten into rows and lose their column headers (Infosys p.30 puts standalone and consolidated FY25/FY24 on one line). The answer prompt now forbids labelling a figure unless the context states the label; this fixed one mislabelled "IFRS" figure on the net profit question. The number check cannot catch a value read from the wrong column. Real fix: table-aware extraction (below).
 
 ## After submission (suggestions)
 

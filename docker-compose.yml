@@ -1,0 +1,19 @@
+# Run: docker compose up --build   then open http://localhost:8080
+services:
+  backend:
+    build: ./backend
+    env_file: .env # GEMINI_API_KEY; never baked into the image
+    volumes:
+      - findoc-data:/data
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80" # this machine only; the API has no authentication
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  findoc-data:

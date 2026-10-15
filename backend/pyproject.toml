@@ -1,6 +1,6 @@
 [project]
 name = "findoc"
-version = "0.1.0"
+version = "1.0.0"
 description = "FinDoc AI: annual report in, cited answers and a checked metrics table out."
 requires-python = ">=3.12,<3.13"
 dependencies = [
@@ -16,6 +16,7 @@ dependencies = [
     "python-multipart>=0.0.34",
     "rank-bm25>=0.2.2",
     "sentence-transformers>=6.3.0",
+    "torch>=2.15.0",
     "uvicorn[standard]>=0.56.0",
 ]
 
@@ -29,6 +30,16 @@ packages = ["findoc"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+# CPU-only PyTorch. The default Linux wheel pulls about 15 NVIDIA CUDA packages
+# (several GB) that a CPU-only embedding model never uses.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [dependency-groups]
 dev = [
