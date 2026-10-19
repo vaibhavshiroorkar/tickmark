@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { reportName } from "../format.js";
 import Figures from "./Figures.jsx";
 import Snapshot from "./Snapshot.jsx";
 
@@ -11,45 +12,43 @@ const STARTERS = [
 function Exchange({ msg, activePage, onCite }) {
   return (
     <article className="exchange">
-      <p className="question">{msg.question}</p>
+      <h4 className="question">{msg.question}</h4>
 
       {msg.status === "pending" && <p className="answer pending">Searching the report...</p>}
 
-      {msg.status === "error" && (
-        <p className="answer error" role="alert">{msg.error}</p>
-      )}
+      {msg.status === "error" && <p className="answer error" role="alert">{msg.error}</p>}
 
       {msg.status === "done" && msg.insufficient && (
         <div className="answer refused">
           <p>{msg.answer}</p>
-          <p className="refused-note">
-            FinDoc answers only from this report. If the report should cover
-            this, ask again using its own terms, such as a statement or note name.
+          <p className="note">
+            FinDoc answers only from this report. If the report should cover this, try the
+            report's own wording, such as a statement or note name.
           </p>
         </div>
       )}
 
       {msg.status === "done" && !msg.insufficient && (
         <div className="answer">
-          <p><Figures text={msg.answer} /></p>
-          {msg.unverified?.length > 0 && (
-            <p className="unchecked-note">
-              Not printed on the cited pages: {msg.unverified.join(", ")}. The model may have
-              worked these out or taken them from elsewhere. Check before using.
-            </p>
-          )}
-          <div className="cites" aria-label="Source pages">
+          <p>
+            <Figures text={msg.answer} unverified={msg.unverified} />
             {msg.citations.map((p) => (
               <button
                 key={p}
-                className={activePage === p ? "cite active" : "cite"}
+                className={activePage === p ? "ref active" : "ref"}
                 onClick={() => onCite(msg.id, p)}
-                title={`Open PDF page ${p}`}
+                aria-label={`Open PDF page ${p}`}
               >
-                p. {p}
+                p.{p}
               </button>
             ))}
-          </div>
+          </p>
+          {msg.unverified?.length > 0 && (
+            <p className="note warn">
+              The underlined figures are not printed on the cited pages. The model may have
+              worked them out or taken them from elsewhere. Check before using.
+            </p>
+          )}
         </div>
       )}
     </article>
@@ -68,7 +67,7 @@ export default function Thread({ doc, messages, active, onAsk, onCite, onOpenPag
   if (!doc) {
     return (
       <main className="thread empty">
-        <p>Upload an annual report or pick one on the left to start asking questions.</p>
+        <p>Upload an annual report, or pick one on the left.</p>
       </main>
     );
   }
@@ -83,20 +82,26 @@ export default function Thread({ doc, messages, active, onAsk, onCite, onOpenPag
   return (
     <main className="thread">
       <header className="thread-head">
-        <h2>{doc.filename}</h2>
-        <span className="muted">{doc.pages} pages, {doc.chunks} passages indexed</span>
+        <h2>{reportName(doc.filename)}</h2>
+        <span className="meta">{doc.pages} pages</span>
       </header>
 
       <div className="exchanges" aria-live="polite">
         <Snapshot docId={doc.doc_id} onOpenPage={onOpenPage} />
+
         {messages.length === 0 && (
-          <div className="starters">
-            <p className="muted">Try one of these, or ask your own:</p>
-            {STARTERS.map((s) => (
-              <button key={s} className="starter" onClick={() => submit(s)}>{s}</button>
-            ))}
-          </div>
+          <section className="starters" aria-labelledby="starters-title">
+            <h3 id="starters-title">Ask the report</h3>
+            <ul>
+              {STARTERS.map((s) => (
+                <li key={s}>
+                  <button className="text-button" onClick={() => submit(s)}>{s}</button>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
+
         {messages.map((m) => (
           <Exchange
             key={m.id}
@@ -115,13 +120,13 @@ export default function Thread({ doc, messages, active, onAsk, onCite, onOpenPag
           rows={2}
           maxLength={1000}
           value={draft}
-          placeholder="Ask about this report"
+          placeholder="Ask a question about this report"
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(draft); }
           }}
         />
-        <button type="submit" disabled={busy || !draft.trim()}>Ask</button>
+        <button type="submit" className="primary" disabled={busy || !draft.trim()}>Ask</button>
       </form>
     </main>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { reportName } from "../format.js";
 
 function useElapsedSeconds(running) {
   const [secs, setSecs] = useState(0);
@@ -17,8 +18,7 @@ export default function Sidebar({ docs, activeId, onSelect, onUpload, uploading 
 
   return (
     <aside className="sidebar">
-      <h1 className="brand">FinDoc AI</h1>
-      <p className="tagline">Ask an annual report. Check every figure against its page.</p>
+      <h1 className="brand">FinDoc</h1>
 
       <input
         ref={input}
@@ -31,8 +31,28 @@ export default function Sidebar({ docs, activeId, onSelect, onUpload, uploading 
           if (file) onUpload(file);
         }}
       />
+      <h2 className="side-heading">Reports</h2>
+      {docs.length === 0 ? (
+        <p className="meta">No reports yet.</p>
+      ) : (
+        <ul className="doc-list">
+          {docs.map((d) => (
+            <li key={d.doc_id}>
+              <button
+                className={d.doc_id === activeId ? "doc active" : "doc"}
+                aria-current={d.doc_id === activeId}
+                onClick={() => onSelect(d.doc_id)}
+              >
+                <span className="doc-name">{reportName(d.filename)}</span>
+                <span className="meta">{d.pages} pages</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
       <button className="upload" onClick={() => input.current.click()} disabled={Boolean(uploading)}>
-        Upload a report (PDF)
+        Upload PDF
       </button>
 
       {uploading && (
@@ -43,26 +63,6 @@ export default function Sidebar({ docs, activeId, onSelect, onUpload, uploading 
             extracted, split and indexed.
           </span>
         </div>
-      )}
-
-      <h2 className="side-heading">Reports</h2>
-      {docs.length === 0 ? (
-        <p className="muted">No reports yet. Upload one to start.</p>
-      ) : (
-        <ul className="doc-list">
-          {docs.map((d) => (
-            <li key={d.doc_id}>
-              <button
-                className={d.doc_id === activeId ? "doc active" : "doc"}
-                aria-current={d.doc_id === activeId}
-                onClick={() => onSelect(d.doc_id)}
-              >
-                <span className="doc-name">{d.filename}</span>
-                <span className="doc-meta">{d.pages} pages</span>
-              </button>
-            </li>
-          ))}
-        </ul>
       )}
     </aside>
   );
