@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Home screen: the app now opens on a short statement of what FinDoc does, an upload button, and the recorded Infosys snapshot as a worked example, instead of jumping into the first report. When the Infosys report is loaded, the example's page links open it at that page. The FinDoc name in the sidebar returns home. The snapshot table is one shared component (`MetricsTable`) used by both the live snapshot and the example.
 - Frontend redesign after studying Screener.in, the tool Indian analysts use: IBM Plex Sans with tabular figures instead of a serif, white working surface on a cool grey canvas, one blue for links. The snapshot reads like a statement table: basis, period and unit stated once in the caption, values right-aligned, plain page links with a small check. Citations sit at the end of the answer like footnotes. Figures are no longer highlighted; only ones the number check could not find get an amber dotted underline. Starter questions are plain links.
 - Snapshot no longer shows "not found" for a metric with no value (Total borrowings): there was nothing to check.
 - Answer prompt: when standalone and consolidated figures both exist, answer with consolidated unless asked. Fixed a net profit answer that led with the standalone figure.

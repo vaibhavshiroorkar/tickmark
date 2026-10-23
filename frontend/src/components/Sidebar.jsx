@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { reportName } from "../format.js";
+import { usePdfPicker } from "./PdfPicker.jsx";
 
 function useElapsedSeconds(running) {
   const [secs, setSecs] = useState(0);
@@ -12,25 +13,17 @@ function useElapsedSeconds(running) {
   return secs;
 }
 
-export default function Sidebar({ docs, activeId, onSelect, onUpload, uploading }) {
-  const input = useRef(null);
+export default function Sidebar({ docs, activeId, onSelect, onHome, onUpload, uploading }) {
+  const [picker, openPicker] = usePdfPicker(onUpload);
   const secs = useElapsedSeconds(Boolean(uploading));
 
   return (
     <aside className="sidebar">
-      <h1 className="brand">FinDoc</h1>
+      <h1 className="brand">
+        <button onClick={onHome} aria-current={!activeId ? "page" : undefined}>FinDoc</button>
+      </h1>
 
-      <input
-        ref={input}
-        type="file"
-        accept="application/pdf,.pdf"
-        hidden
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = ""; // lets the same file be chosen again after an error
-          if (file) onUpload(file);
-        }}
-      />
+      {picker}
       <h2 className="side-heading">Reports</h2>
       {docs.length === 0 ? (
         <p className="meta">No reports yet.</p>
@@ -51,7 +44,7 @@ export default function Sidebar({ docs, activeId, onSelect, onUpload, uploading 
         </ul>
       )}
 
-      <button className="upload" onClick={() => input.current.click()} disabled={Boolean(uploading)}>
+      <button className="upload" onClick={openPicker} disabled={Boolean(uploading)}>
         Upload PDF
       </button>
 

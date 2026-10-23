@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { askQuestion, listDocuments, uploadDocument } from "./api.js";
+import Home from "./components/Home.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import SourcePane from "./components/SourcePane.jsx";
 import Thread from "./components/Thread.jsx";
@@ -16,11 +17,9 @@ export default function App() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    // No report is opened on load: the home screen comes first.
     listDocuments()
-      .then((list) => {
-        setDocs(list);
-        if (list.length) setActiveId(list[0].doc_id);
-      })
+      .then(setDocs)
       .catch((e) => setError(e.message));
   }, []);
 
@@ -53,9 +52,10 @@ export default function App() {
     }
   }
 
-  function selectDoc(docId) {
+  // page opens that PDF page beside the report, as the home example's links do.
+  function selectDoc(docId, page = null) {
     setActiveId(docId);
-    setActive(null);
+    setActive(page ? { page, passages: [] } : null);
   }
 
   async function handleAsk(question) {
@@ -80,6 +80,7 @@ export default function App() {
         docs={docs}
         activeId={activeId}
         onSelect={selectDoc}
+        onHome={() => selectDoc(null)}
         onUpload={handleUpload}
         uploading={uploading}
       />
@@ -90,17 +91,21 @@ export default function App() {
             <button onClick={() => setError(null)} aria-label="Dismiss">Dismiss</button>
           </div>
         )}
-        <div className="panes">
-          <Thread
-            doc={doc}
-            messages={messages}
-            active={active}
-            onAsk={handleAsk}
-            onCite={(messageId, page) => citeFromAnswer(messages.find((m) => m.id === messageId), page)}
-            onOpenPage={(page) => setActive({ page, passages: [] })}
-          />
-          <SourcePane docId={activeId} page={active?.page} passages={active?.passages} />
-        </div>
+        {doc ? (
+          <div className="panes">
+            <Thread
+              doc={doc}
+              messages={messages}
+              active={active}
+              onAsk={handleAsk}
+              onCite={(messageId, page) => citeFromAnswer(messages.find((m) => m.id === messageId), page)}
+              onOpenPage={(page) => setActive({ page, passages: [] })}
+            />
+            <SourcePane docId={activeId} page={active?.page} passages={active?.passages} />
+          </div>
+        ) : (
+          <Home docs={docs} onUpload={handleUpload} uploading={uploading} onOpenReport={selectDoc} />
+        )}
       </div>
     </div>
   );

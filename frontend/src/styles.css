@@ -22,6 +22,7 @@
   --s0: 0.9375rem;
   --s1: 1.0625rem;
   --s2: 1.25rem;
+  --s5: 1.6875rem; /* 1.125^5: the home headline only */
 
   font-feature-settings: "tnum" 1; /* numbers line up in every column */
 }
@@ -70,7 +71,11 @@ a { color: var(--link); }
 
 /* Sidebar */
 .sidebar { padding: 1.1rem 0.9rem; overflow-y: auto; display: flex; flex-direction: column; }
-.brand { font-size: var(--s1); font-weight: 600; letter-spacing: -0.01em; padding: 0 0.5rem; }
+.brand button {
+  font-size: var(--s1); font-weight: 600; letter-spacing: -0.01em;
+  background: none; border: 0; padding: 0 0.5rem; cursor: pointer;
+}
+.brand button:hover { color: var(--link); }
 
 .side-heading {
   font-size: var(--s-1); font-weight: 500; color: var(--ink-soft);
@@ -113,7 +118,6 @@ a { color: var(--link); }
   display: flex; flex-direction: column; min-height: 0;
   background: var(--surface); border-left: 1px solid var(--rule); border-right: 1px solid var(--rule);
 }
-.thread.empty { justify-content: center; padding: 2rem; color: var(--ink-soft); }
 .thread-head {
   display: flex; align-items: baseline; gap: 0.75rem;
   padding: 1rem 1.5rem 0.85rem; border-bottom: 1px solid var(--rule);
@@ -137,17 +141,17 @@ a { color: var(--link); }
 .snapshot-empty p { margin: 0; max-width: 30rem; color: var(--ink-soft); }
 .snapshot-empty .error { color: var(--alert); }
 
-.snapshot table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; }
-.snapshot th, .snapshot td { text-align: left; padding: 0.5rem 0.5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
-.snapshot thead th {
+.metrics { width: 100%; border-collapse: collapse; margin-top: 0.6rem; }
+.metrics th, .metrics td { text-align: left; padding: 0.5rem 0.5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.metrics thead th {
   font-size: var(--s-1); font-weight: 500; color: var(--ink-soft);
   border-bottom: 1px solid var(--rule-strong); padding-top: 0; padding-bottom: 0.35rem;
 }
-.snapshot tbody th { font-weight: 500; padding-left: 0; }
-.snapshot thead th:first-child { padding-left: 0; }
-.snapshot .num { text-align: right; white-space: nowrap; font-size: var(--s1); }
-.snapshot thead .num { font-size: var(--s-1); }
-.snapshot .src { width: 1%; white-space: nowrap; padding-right: 0; }
+.metrics tbody th { font-weight: 500; padding-left: 0; }
+.metrics thead th:first-child { padding-left: 0; }
+.metrics .num { text-align: right; white-space: nowrap; font-size: var(--s1); }
+.metrics thead .num { font-size: var(--s-1); }
+.metrics .src { width: 1%; white-space: nowrap; padding-right: 0; }
 .row-unit { font-weight: 400; color: var(--ink-soft); font-size: var(--s-1); }
 .sub { display: block; font-weight: 400; font-size: var(--s-1); color: var(--ink-soft); }
 .none { color: var(--ink-soft); font-size: var(--s0); }
@@ -157,9 +161,20 @@ a { color: var(--link); }
   background: none; border: 0; padding: 0.1rem 0.25rem; border-radius: 3px;
   color: var(--link); cursor: pointer; font-size: var(--s-1);
 }
-.page-link:hover { background: var(--link-tint); text-decoration: underline; }
+.page-link.static { cursor: default; color: var(--ink-soft); }
+button.page-link:hover { background: var(--link-tint); text-decoration: underline; }
 .page-link .check { color: var(--ok); }
 .page-link .flag { color: var(--warn); font-weight: 500; }
+
+/* Home: one statement, the upload action, and a real result as the example */
+.home { flex: 1; overflow-y: auto; background: var(--surface); border-left: 1px solid var(--rule); }
+.home-inner { max-width: 44rem; padding: 3.5rem 2.5rem 3rem; }
+.home-title { font-size: var(--s5); font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; max-width: 34rem; }
+.home-lede { margin: 0.9rem 0 0; max-width: 36rem; color: var(--ink-soft); font-size: var(--s1); }
+.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.5rem; }
+.home-example { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--rule-strong); }
+.home-example h3 { font-size: var(--s1); font-weight: 600; }
+.home-note { margin: 0.9rem 0 0; max-width: 36rem; font-size: var(--s-1); color: var(--ink-soft); }
 
 /* Starter questions */
 .starters { margin-top: 2rem; max-width: 44rem; }
@@ -230,6 +245,8 @@ a { color: var(--link); }
   .app { grid-template-columns: 1fr; height: auto; }
   .panes { grid-template-columns: 1fr; }
   .thread { border: 0; border-top: 1px solid var(--rule); min-height: 70vh; }
+  .home { border: 0; border-top: 1px solid var(--rule); }
+  .home-inner { padding: 2rem 1.25rem; }
   .source { min-height: 80vh; }
 }
 

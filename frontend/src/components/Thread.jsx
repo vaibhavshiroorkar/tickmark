@@ -64,14 +64,6 @@ export default function Thread({ doc, messages, active, onAsk, onCite, onOpenPag
     end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, busy]);
 
-  if (!doc) {
-    return (
-      <main className="thread empty">
-        <p>Upload an annual report, or pick one on the left.</p>
-      </main>
-    );
-  }
-
   const submit = (text) => {
     const q = text.trim();
     if (!q || busy) return;

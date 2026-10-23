@@ -1,0 +1,65 @@
+// A recorded FinDoc snapshot of the Infosys Annual Report 2024-25 (369
+// pages), shown on the home screen. Copied from the metrics.json the backend
+// wrote for that report on 2026-12-10, where the number check found each
+// value on its page. Refresh this if the extraction changes.
+export const EXAMPLE = {
+  title: "Infosys Annual Report 2024-25",
+  filename: "infosys-ar-25.pdf",
+  rows: [
+    {
+      name: "Revenue from operations",
+      value: "1,62,990",
+      unit: "₹ crore",
+      period: "fiscal 2025",
+      basis: "consolidated",
+      page: 30,
+      label_in_report: "Revenue from operations",
+      note: null,
+      verified: true,
+    },
+    {
+      name: "Operating profit / EBITDA",
+      value: "34,424",
+      unit: "₹ crore",
+      period: "fiscal 2025",
+      basis: "consolidated",
+      page: 346,
+      label_in_report: "Operating profit",
+      note: null,
+      verified: true,
+    },
+    {
+      name: "Net profit",
+      value: "26,750",
+      unit: "₹ crore",
+      period: "fiscal 2025",
+      basis: "consolidated",
+      page: 276,
+      label_in_report: "Profit for the year",
+      note: null,
+      verified: true,
+    },
+    {
+      name: "Basic EPS",
+      value: "64.50",
+      unit: "₹ per share",
+      period: "fiscal 2025",
+      basis: "consolidated",
+      page: 277,
+      label_in_report: "Basic (₹)",
+      note: null,
+      verified: true,
+    },
+    {
+      name: "Total borrowings",
+      value: null,
+      unit: "₹ crore",
+      period: "fiscal 2025",
+      basis: "consolidated",
+      page: 262,
+      label_in_report: null,
+      note: "Company considers debt to represent only lease liabilities (Note 1 on page 262)",
+      verified: false,
+    },
+  ],
+};
