@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- GitHub Actions CI (`.github/workflows/ci.yml`): lock check, ruff and pytest for the backend, `npm ci` and build for the frontend, on pushes to `main` and on pull requests. A `pre-push` hook in `.githooks/` runs `scripts/ci_local.ps1` before each push.
 - Home screen: the app now opens on a short statement of what FinDoc does, an upload button, and the recorded Infosys snapshot as a worked example, instead of jumping into the first report. When the Infosys report is loaded, the example's page links open it at that page. The FinDoc name in the sidebar returns home. The snapshot table is one shared component (`MetricsTable`) used by both the live snapshot and the example.
 - Frontend redesign after studying Screener.in, the tool Indian analysts use: IBM Plex Sans with tabular figures instead of a serif, white working surface on a cool grey canvas, one blue for links. The snapshot reads like a statement table: basis, period and unit stated once in the caption, values right-aligned, plain page links with a small check. Citations sit at the end of the answer like footnotes. Figures are no longer highlighted; only ones the number check could not find get an amber dotted underline. Starter questions are plain links.
 - Snapshot no longer shows "not found" for a metric with no value (Total borrowings): there was nothing to check.

@@ -1,5 +1,7 @@
 # FinDoc AI
 
+[![CI](https://github.com/vaibhavshiroorkar/FinDocAI/actions/workflows/ci.yml/badge.svg)](https://github.com/vaibhavshiroorkar/FinDocAI/actions/workflows/ci.yml)
+
 Annual report in, analyst-ready company snapshot out.
 
 Upload a company's annual report (PDF). FinDoc builds a snapshot of the key
@@ -78,6 +80,12 @@ All checks (lock file, lint, tests, frontend build):
 
 ```powershell
 powershell -File scripts/ci_local.ps1
+```
+
+GitHub Actions runs the same checks on every push to `main` and on pull requests ([.github/workflows/ci.yml](.github/workflows/ci.yml)). To run them before each push, enable the hook once per clone:
+
+```powershell
+git config core.hooksPath .githooks
 ```
 
 ## Limits

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the local CI before every push; a failed check blocks the push.
+# Enable once per clone: git config core.hooksPath .githooks
+exec powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ci_local.ps1
