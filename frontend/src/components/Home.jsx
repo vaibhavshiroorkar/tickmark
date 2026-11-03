@@ -3,7 +3,7 @@ import MetricsTable, { describeRows } from "./MetricsTable.jsx";
 import { usePdfPicker } from "./PdfPicker.jsx";
 
 // The opening screen. It shows a real result instead of describing one: the
-// snapshot FinDoc made of the Infosys report.
+// snapshot Tickmark made of the Infosys report.
 export default function Home({ docs, onUpload, uploading, onOpenReport }) {
   const [picker, openPicker] = usePdfPicker(onUpload);
   const { unit, caption } = describeRows(EXAMPLE.rows);
@@ -16,7 +16,7 @@ export default function Home({ docs, onUpload, uploading, onOpenReport }) {
           The key figures from an annual report, each linked to the page that prints it.
         </h2>
         <p className="home-lede">
-          Upload a company's annual report as a PDF. FinDoc pulls out revenue, profit, EPS and
+          Upload a company's annual report as a PDF. Tickmark pulls out revenue, profit, EPS and
           borrowings, checks every value against its page, and answers your questions with page
           references.
         </p>
@@ -43,7 +43,7 @@ export default function Home({ docs, onUpload, uploading, onOpenReport }) {
           />
           <p className="home-note">
             A tick means code found the value printed on that page; the model's word is not
-            enough. When a report does not state a figure, FinDoc says so instead of estimating
+            enough. When a report does not state a figure, Tickmark says so instead of estimating
             one: Infosys counts only lease liabilities as debt.
           </p>
         </section>

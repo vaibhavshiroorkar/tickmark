@@ -44,7 +44,7 @@ async def _lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="FinDoc AI", version=__version__, lifespan=_lifespan)
+app = FastAPI(title="Tickmark", version=__version__, lifespan=_lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],  # Vite dev server

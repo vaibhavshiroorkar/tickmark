@@ -1,6 +1,6 @@
 # Security
 
-FinDoc AI accepts uploaded files, loads a downloaded model and holds an API key.
+Tickmark accepts uploaded files, loads a downloaded model and holds an API key.
 
 ## What is worth protecting
 

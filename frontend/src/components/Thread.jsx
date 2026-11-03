@@ -22,7 +22,7 @@ function Exchange({ msg, activePage, onCite }) {
         <div className="answer refused">
           <p>{msg.answer}</p>
           <p className="note">
-            FinDoc answers only from this report. If the report should cover this, try the
+            Tickmark answers only from this report. If the report should cover this, try the
             report's own wording, such as a statement or note name.
           </p>
         </div>

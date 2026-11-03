@@ -1,4 +1,4 @@
-// A recorded FinDoc snapshot of the Infosys Annual Report 2024-25 (369
+// A recorded Tickmark snapshot of the Infosys Annual Report 2024-25 (369
 // pages), shown on the home screen. Copied from the metrics.json the backend
 // wrote for that report on 2026-12-10, where the number check found each
 // value on its page. Refresh this if the extraction changes.

@@ -20,7 +20,7 @@ export default function Sidebar({ docs, activeId, onSelect, onHome, onUpload, up
   return (
     <aside className="sidebar">
       <h1 className="brand">
-        <button onClick={onHome} aria-current={!activeId ? "page" : undefined}>FinDoc</button>
+        <button onClick={onHome} aria-current={!activeId ? "page" : undefined}>Tickmark</button>
       </h1>
 
       {picker}
