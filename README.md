@@ -11,6 +11,10 @@ cites. Then you can ask questions in plain English. Answers cite their pages,
 and any figure that is not on a cited page is flagged. When the report does not
 hold the answer, FinDoc says so instead of guessing.
 
+![Home screen: what the app does, and the Infosys snapshot as a worked example](docs/screenshots/home.png)
+
+Inside a report: the snapshot, a cited answer, and the cited page open beside it.
+
 ![Snapshot, a cited answer, and the cited page open beside it](docs/screenshots/answer-with-source.jpg)
 
 ## How it works
@@ -67,11 +71,18 @@ Frontend (opens on http://localhost:5173):
 cd frontend; npm install; npm run dev
 ```
 
-With Docker, both in one command, on http://localhost:8080 (not yet verified:
-the Docker engine would not start on the build machine):
+With Docker, both in one command, on http://localhost:8080. It needs the same
+`.env` with `GEMINI_API_KEY`. The first build takes several minutes and the
+backend image is about 5 GB (CPU PyTorch and the embedding model).
 
 ```powershell
 docker compose up --build
+```
+
+If port 8080 is taken, set another one first:
+
+```powershell
+$env:TICKMARK_PORT = "8090"
 ```
 
 ## Test

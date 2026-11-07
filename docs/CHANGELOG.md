@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Source pane: the PDF opens with `navpanes=0`, which hides Chrome's thumbnail sidebar. The sidebar filled the narrow pane and pushed the page aside, which made the page counter look one off. Page numbering itself was checked and is right: stored page 30 and PDF page 30 both hold the 1,62,990 revenue figure, and the viewer shows 30 / 369.
+- README opens with a screenshot of the home screen.
+- Docker verified: both images build (backend 5.09 GB, frontend 94 MB) and the stack serves the site and API through nginx. A 2-page PDF uploaded through it, and a question got the right answer citing page 2. The host port is now set by `TICKMARK_PORT` (default 8080).
 - GitHub Actions CI (`.github/workflows/ci.yml`): lock check, ruff and pytest for the backend, `npm ci` and build for the frontend, on pushes to `main` and on pull requests. A `pre-push` hook in `.githooks/` runs `scripts/ci_local.ps1` before each push.
 - Home screen: the app now opens on a short statement of what FinDoc does, an upload button, and the recorded Infosys snapshot as a worked example, instead of jumping into the first report. When the Infosys report is loaded, the example's page links open it at that page. The FinDoc name in the sidebar returns home. The snapshot table is one shared component (`MetricsTable`) used by both the live snapshot and the example.
 - Frontend redesign after studying Screener.in, the tool Indian analysts use: IBM Plex Sans with tabular figures instead of a serif, white working surface on a cool grey canvas, one blue for links. The snapshot reads like a statement table: basis, period and unit stated once in the caption, values right-aligned, plain page links with a small check. Citations sit at the end of the answer like footnotes. Figures are no longer highlighted; only ones the number check could not find get an amber dotted underline. Starter questions are plain links.
