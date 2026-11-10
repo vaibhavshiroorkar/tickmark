@@ -6,7 +6,7 @@ async function request(path, options = {}) {
   try {
     res = await fetch(path, options);
   } catch {
-    throw new Error("Cannot reach the FinDoc server. Is the backend running on port 8000?");
+    throw new Error("Cannot reach the Tickmark server. Is the backend running on port 8000?");
   }
   if (res.ok) return res.json();
 

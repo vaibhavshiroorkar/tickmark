@@ -1,15 +1,15 @@
-# FinDoc AI
+# Tickmark
 
 [![CI](https://github.com/vaibhavshiroorkar/FinDocAI/actions/workflows/ci.yml/badge.svg)](https://github.com/vaibhavshiroorkar/FinDocAI/actions/workflows/ci.yml)
 
-Annual report in, analyst-ready company snapshot out.
+Annual report in, analyst-ready company snapshot out. (The repo keeps the project's first name, FinDocAI.)
 
-Upload a company's annual report (PDF). FinDoc builds a snapshot of the key
+Upload a company's annual report (PDF). Tickmark builds a snapshot of the key
 figures (revenue, operating profit, net profit, EPS, borrowings), each with its
 unit, period and page, and checks that every value is printed on the page it
 cites. Then you can ask questions in plain English. Answers cite their pages,
 and any figure that is not on a cited page is flagged. When the report does not
-hold the answer, FinDoc says so instead of guessing.
+hold the answer, Tickmark says so instead of guessing.
 
 ![Home screen: what the app does, and the Infosys snapshot as a worked example](docs/screenshots/home.png)
 
@@ -102,7 +102,7 @@ git config core.hooksPath .githooks
 ## Limits
 
 - Gemini's free tier allows 5 requests a minute, and 20 a day on
-  `gemini-3.5-flash`. FinDoc uses Flash-Lite first and falls back to other
+  `gemini-3.5-flash`. Tickmark uses Flash-Lite first and falls back to other
   models. See [docs/DECISIONS.md](docs/DECISIONS.md).
 - Table rows lose their column headers in plain-text extraction, so the model
   can misread which column a figure is from. The page check catches values that

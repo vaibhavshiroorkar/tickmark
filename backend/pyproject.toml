@@ -1,6 +1,6 @@
 [project]
 name = "findoc"
-version = "1.0.0"
+version = "1.1.0"
 description = "Tickmark: annual report in, cited answers and a checked metrics table out."
 requires-python = ">=3.12,<3.13"
 dependencies = [
