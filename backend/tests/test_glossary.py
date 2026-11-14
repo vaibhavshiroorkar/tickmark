@@ -1,4 +1,4 @@
-from findoc.glossary import expand_query
+from tickmark.search.glossary import expand_query
 
 
 def test_net_profit_adds_report_wording():

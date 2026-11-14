@@ -1,11 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from findoc import api
-from findoc.llm import RawAnswer
-from findoc.metrics import METRICS, MetricExtraction, MetricsExtraction
-from findoc.registry import DocRegistry
-from findoc.store import VectorStore
+from tickmark.answer.llm import RawAnswer
+from tickmark.answer.metrics import METRICS, MetricExtraction, MetricsExtraction
+from tickmark.api import app as api
+from tickmark.ingest.registry import DocRegistry
+from tickmark.search.store import VectorStore
 
 
 class StubLLM:

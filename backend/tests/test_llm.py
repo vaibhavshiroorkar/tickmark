@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from findoc.config import Settings
-from findoc.llm import RawAnswer, make_answer_llm
+from tickmark.answer.llm import RawAnswer, make_answer_llm
+from tickmark.config import Settings
 
 
 def _settings(models: tuple[str, ...]) -> Settings:

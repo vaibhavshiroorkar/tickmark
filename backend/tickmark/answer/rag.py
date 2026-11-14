@@ -11,8 +11,8 @@ from dataclasses import dataclass, field
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from findoc.numcheck import unverified_numbers
-from findoc.store import SearchHit
+from tickmark.answer.numcheck import unverified_numbers
+from tickmark.search.store import SearchHit
 
 INSUFFICIENT_MESSAGE = "This report does not contain enough evidence to answer that."
 
@@ -88,9 +88,9 @@ def answer_question(store, llm, doc_id: str, question: str, k: int = 6,
 
 
 def _demo() -> None:
-    from findoc.config import get_settings
-    from findoc.llm import make_answer_llm
-    from findoc.store import VectorStore
+    from tickmark.answer.llm import make_answer_llm
+    from tickmark.config import get_settings
+    from tickmark.search.store import VectorStore
 
     parser = argparse.ArgumentParser(description="Ask questions about an ingested report.")
     parser.add_argument("doc_id")

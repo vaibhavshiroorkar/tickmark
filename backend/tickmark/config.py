@@ -43,13 +43,13 @@ def get_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
     if not key:
         raise RuntimeError("GEMINI_API_KEY is not set (put it in the repo-root .env file)")
 
-    data_dir = Path(os.environ.get("FINDOC_DATA_DIR") or REPO_ROOT / "data")
+    data_dir = Path(os.environ.get("TICKMARK_DATA_DIR") or REPO_ROOT / "data")
     fallbacks = os.environ.get("GEMINI_FALLBACK_MODELS")
     return Settings(
         gemini_api_key=key,
         gemini_model=os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL),
         data_dir=data_dir,
-        embed_model=os.environ.get("FINDOC_EMBED_MODEL", DEFAULT_EMBED_MODEL),
+        embed_model=os.environ.get("TICKMARK_EMBED_MODEL", DEFAULT_EMBED_MODEL),
         gemini_fallback_models=(tuple(m.strip() for m in fallbacks.split(",") if m.strip())
                                 if fallbacks is not None else DEFAULT_FALLBACK_MODELS),
     )

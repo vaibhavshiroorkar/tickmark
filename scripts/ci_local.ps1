@@ -13,7 +13,7 @@ function Invoke-Step($name, $dir, [scriptblock]$cmd) {
 }
 
 Invoke-Step "lock file is current" "backend" { uv lock --check }
-Invoke-Step "lint (ruff)" "backend" { uv run ruff check findoc tests scripts }
+Invoke-Step "lint (ruff)" "backend" { uv run ruff check tickmark tests scripts }
 Invoke-Step "tests (pytest)" "backend" { uv run pytest }
 # npm install, not npm ci: ci deletes node_modules first, which fails on
 # Windows while the Vite dev server holds a native binary open.

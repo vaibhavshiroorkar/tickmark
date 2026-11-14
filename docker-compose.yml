@@ -5,7 +5,7 @@ services:
     build: ./backend
     env_file: .env # GEMINI_API_KEY; never baked into the image
     volumes:
-      - findoc-data:/data
+      - tickmark-data:/data
     restart: unless-stopped
 
   frontend:
@@ -17,4 +17,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  findoc-data:
+  tickmark-data:

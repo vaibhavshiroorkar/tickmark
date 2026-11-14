@@ -1,6 +1,6 @@
 """REST API: upload a report, list reports, ask questions, fetch the source PDF.
 
-Run: uv run uvicorn findoc.api:app --reload
+Run: uv run uvicorn tickmark.api.app:app --reload
 """
 
 import json
@@ -19,15 +19,15 @@ from google.genai.errors import APIError
 from langchain_google_genai.chat_models import ChatGoogleGenerativeAIError
 from pydantic import BaseModel, Field, field_validator
 
-from findoc import __version__
-from findoc.config import get_settings
-from findoc.extract import InvalidPDFError
-from findoc.ingest import ingest_pdf
-from findoc.llm import make_answer_llm, make_metric_llm
-from findoc.metrics import Metric, extract_metrics, metrics_to_csv
-from findoc.rag import LLMOutputError, answer_question
-from findoc.registry import DocRecord, DocRegistry
-from findoc.store import VectorStore
+from tickmark import __version__
+from tickmark.answer.llm import make_answer_llm, make_metric_llm
+from tickmark.answer.metrics import Metric, extract_metrics, metrics_to_csv
+from tickmark.answer.rag import LLMOutputError, answer_question
+from tickmark.config import get_settings
+from tickmark.ingest.extract import InvalidPDFError
+from tickmark.ingest.pipeline import ingest_pdf
+from tickmark.ingest.registry import DocRecord, DocRegistry
+from tickmark.search.store import VectorStore
 
 log = logging.getLogger(__name__)
 

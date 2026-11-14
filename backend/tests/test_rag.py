@@ -1,9 +1,9 @@
 import pytest
 
-from findoc.chunking import Chunk
-from findoc.llm import RawAnswer
-from findoc.rag import INSUFFICIENT_MESSAGE, LLMOutputError, answer_question
-from findoc.store import SearchHit
+from tickmark.answer.llm import RawAnswer
+from tickmark.answer.rag import INSUFFICIENT_MESSAGE, LLMOutputError, answer_question
+from tickmark.ingest.chunking import Chunk
+from tickmark.search.store import SearchHit
 
 
 class FakeStore:

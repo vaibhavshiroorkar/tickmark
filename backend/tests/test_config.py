@@ -2,13 +2,13 @@ from pathlib import Path
 
 import pytest
 
-from findoc import config
+from tickmark import config
 
 
 def test_get_settings_reads_env(monkeypatch, tmp_path):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setenv("GEMINI_MODEL", "some-model")
-    monkeypatch.setenv("FINDOC_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("TICKMARK_DATA_DIR", str(tmp_path))
 
     s = config.get_settings(env_file=None)
 
@@ -33,6 +33,6 @@ def test_missing_key_raises(monkeypatch):
 
 def test_default_data_dir_is_repo_data(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "k")
-    monkeypatch.delenv("FINDOC_DATA_DIR", raising=False)
+    monkeypatch.delenv("TICKMARK_DATA_DIR", raising=False)
     s = config.get_settings(env_file=None)
     assert s.data_dir == Path(config.REPO_ROOT) / "data"

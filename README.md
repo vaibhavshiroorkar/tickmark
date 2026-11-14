@@ -62,7 +62,7 @@ copy .env.example .env
 Backend (port 8000):
 
 ```powershell
-cd backend; uv sync; uv run uvicorn findoc.api:app --port 8000
+cd backend; uv sync; uv run uvicorn tickmark.api.app:app --port 8000
 ```
 
 Frontend (opens on http://localhost:5173):

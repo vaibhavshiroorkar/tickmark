@@ -66,7 +66,7 @@ the figure: the report says "Profit attributable to owners of the Company
 Two fixes:
 1. `scripts/compare_search.py` now scores by chunk text, since the model sees
    chunks. Scoring by page had overstated retrieval quality.
-2. `findoc/glossary.py` appends report wording to the query ("net profit" ->
+2. `tickmark/search/glossary.py` appends report wording to the query ("net profit" ->
    "profit for the year", "profit attributable to owners of the company").
 
 Measured, 9 labelled questions, answer chunk in top 6:

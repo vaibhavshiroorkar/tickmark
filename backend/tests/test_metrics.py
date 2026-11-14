@@ -1,15 +1,15 @@
 import csv
 import io
 
-from findoc.chunking import Chunk
-from findoc.metrics import (
+from tickmark.answer.metrics import (
     METRICS,
     MetricExtraction,
     MetricsExtraction,
     extract_metrics,
     metrics_to_csv,
 )
-from findoc.store import SearchHit
+from tickmark.ingest.chunking import Chunk
+from tickmark.search.store import SearchHit
 
 PAGES = {
     30: "Revenue from operations 1,36,592 1,28,933 5.9 1,62,990 1,53,670 6.1",

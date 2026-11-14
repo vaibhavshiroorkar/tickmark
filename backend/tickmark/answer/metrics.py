@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
-from findoc.numcheck import find_numbers, unverified_numbers
+from tickmark.answer.numcheck import find_numbers, unverified_numbers
 
 
 @dataclass(frozen=True)

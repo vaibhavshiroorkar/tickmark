@@ -8,9 +8,9 @@ from langchain_chroma import Chroma
 from langchain_core.embeddings import Embeddings
 from langchain_huggingface import HuggingFaceEmbeddings
 
-from findoc.chunking import Chunk
-from findoc.glossary import expand_query
-from findoc.keyword import KeywordIndex
+from tickmark.ingest.chunking import Chunk
+from tickmark.search.glossary import expand_query
+from tickmark.search.keyword import KeywordIndex
 
 # Chroma rejects very large add() calls; 500 also keeps memory flat.
 _BATCH = 500

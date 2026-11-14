@@ -32,7 +32,7 @@ jobs:
       - name: Lock file is current
         run: uv lock --check
       - name: Lint (ruff)
-        run: uv run ruff check findoc tests scripts
+        run: uv run ruff check tickmark tests scripts
       - name: Tests (pytest)
         run: uv run pytest
 

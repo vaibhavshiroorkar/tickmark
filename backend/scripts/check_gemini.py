@@ -9,7 +9,7 @@ import sys
 import urllib.error
 import urllib.request
 
-from findoc.config import get_settings
+from tickmark.config import get_settings
 
 API = "https://generativelanguage.googleapis.com/v1beta"
 

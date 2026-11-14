@@ -11,7 +11,7 @@ from itertools import pairwise
 
 from rank_bm25 import BM25Okapi
 
-from findoc.chunking import Chunk
+from tickmark.ingest.chunking import Chunk
 
 
 class _LuceneBM25(BM25Okapi):
@@ -46,7 +46,9 @@ class KeywordIndex:
         self._bm25 = _LuceneBM25([tokenize(c.text) for c in chunks]) if chunks else None
 
     def search(self, query: str, k: int = 20):
-        from findoc.store import SearchHit  # avoid a circular import at load time
+        from tickmark.search.store import (
+            SearchHit,  # avoid a circular import at load time
+        )
 
         if self._bm25 is None:
             return []

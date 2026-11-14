@@ -4,7 +4,7 @@
     {
       "name": "backend",
       "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "--directory", "backend", "uvicorn", "findoc.api:app", "--host", "127.0.0.1", "--port", "8000"],
+      "runtimeArgs": ["run", "--directory", "backend", "uvicorn", "tickmark.api.app:app", "--host", "127.0.0.1", "--port", "8000"],
       "port": 8000
     },
     {

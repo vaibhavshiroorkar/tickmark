@@ -9,7 +9,7 @@ import os
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from findoc.extract import Page
+from tickmark.ingest.extract import Page
 
 
 @dataclass(frozen=True)

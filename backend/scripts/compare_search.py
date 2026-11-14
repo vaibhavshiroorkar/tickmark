@@ -10,8 +10,8 @@ Usage: uv run python scripts/compare_search.py <doc_id> [k ...]
 
 import sys
 
-from findoc.config import get_settings
-from findoc.store import VectorStore
+from tickmark.config import get_settings
+from tickmark.search.store import VectorStore
 
 # (question, strings the answer page must contain). Infosys AR 2024-25.
 LABELLED = [

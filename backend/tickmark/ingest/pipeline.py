@@ -8,11 +8,11 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from findoc.chunking import chunk_pages
-from findoc.config import get_settings
-from findoc.extract import extract_pages
-from findoc.registry import DocRecord, DocRegistry
-from findoc.store import VectorStore
+from tickmark.config import get_settings
+from tickmark.ingest.chunking import chunk_pages
+from tickmark.ingest.extract import extract_pages
+from tickmark.ingest.registry import DocRecord, DocRegistry
+from tickmark.search.store import VectorStore
 
 log = logging.getLogger(__name__)
 

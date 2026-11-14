@@ -1,5 +1,5 @@
-from findoc.chunking import chunk_pages
-from findoc.extract import Page
+from tickmark.ingest.chunking import chunk_pages
+from tickmark.ingest.extract import Page
 
 
 def _words(n: int, prefix: str = "w") -> str:

@@ -1,6 +1,6 @@
-from findoc.chunking import Chunk
-from findoc.keyword import KeywordIndex, tokenize
-from findoc.store import rrf_merge
+from tickmark.ingest.chunking import Chunk
+from tickmark.search.keyword import KeywordIndex, tokenize
+from tickmark.search.store import rrf_merge
 
 
 def test_tokenize_keeps_indian_numbers_whole():
@@ -45,9 +45,9 @@ def test_rrf_rewards_chunks_found_by_both():
 
 
 def test_hybrid_finds_exact_number(sample_pdf, tmp_path, embeddings):
-    from findoc.ingest import ingest_pdf
-    from findoc.registry import DocRegistry
-    from findoc.store import VectorStore
+    from tickmark.ingest.pipeline import ingest_pdf
+    from tickmark.ingest.registry import DocRegistry
+    from tickmark.search.store import VectorStore
 
     store = VectorStore(tmp_path / "chroma", "unused", embeddings=embeddings)
     rec = ingest_pdf(sample_pdf, "s.pdf", store, DocRegistry(tmp_path / "docs"))

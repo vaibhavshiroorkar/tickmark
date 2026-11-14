@@ -1,10 +1,10 @@
 import pytest
 
-from findoc.config import DEFAULT_EMBED_MODEL
-from findoc.extract import InvalidPDFError
-from findoc.ingest import ingest_pdf
-from findoc.registry import DocRegistry
-from findoc.store import VectorStore
+from tickmark.config import DEFAULT_EMBED_MODEL
+from tickmark.ingest.extract import InvalidPDFError
+from tickmark.ingest.pipeline import ingest_pdf
+from tickmark.ingest.registry import DocRegistry
+from tickmark.search.store import VectorStore
 
 
 @pytest.fixture

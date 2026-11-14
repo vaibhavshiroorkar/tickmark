@@ -1,4 +1,4 @@
-from findoc.numcheck import find_numbers, normalize_number, unverified_numbers
+from tickmark.answer.numcheck import find_numbers, normalize_number, unverified_numbers
 
 
 def test_normalize_indian_grouping():

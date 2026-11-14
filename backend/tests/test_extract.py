@@ -1,6 +1,6 @@
 import pytest
 
-from findoc.extract import InvalidPDFError, extract_pages
+from tickmark.ingest.extract import InvalidPDFError, extract_pages
 
 
 def test_one_page_object_per_pdf_page(sample_pdf):

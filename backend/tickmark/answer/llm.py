@@ -10,7 +10,7 @@ from langchain_core.runnables import Runnable
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel, Field
 
-from findoc.config import Settings
+from tickmark.config import Settings
 
 
 class RawAnswer(BaseModel):
@@ -48,6 +48,8 @@ def make_answer_llm(settings: Settings) -> Runnable:
 
 def make_metric_llm(settings: Settings) -> Runnable:
     """A runnable whose .invoke(messages) returns a MetricsExtraction (or None)."""
-    from findoc.metrics import MetricsExtraction  # metrics imports nothing from here
+    from tickmark.answer.metrics import (
+        MetricsExtraction,  # metrics imports nothing from here
+    )
 
     return _structured_with_fallbacks(settings, MetricsExtraction)

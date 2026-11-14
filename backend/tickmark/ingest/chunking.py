@@ -7,7 +7,7 @@ import statistics
 from dataclasses import dataclass
 from pathlib import Path
 
-from findoc.extract import Page, extract_pages
+from tickmark.ingest.extract import Page, extract_pages
 
 _WORD = re.compile(r"\S+")
 
