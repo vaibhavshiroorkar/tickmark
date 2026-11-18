@@ -1,6 +1,6 @@
 from tickmark.ingest.chunking import Chunk
+from tickmark.search.fusion import rrf_merge
 from tickmark.search.keyword import KeywordIndex, tokenize
-from tickmark.search.store import rrf_merge
 
 
 def test_tokenize_keeps_indian_numbers_whole():

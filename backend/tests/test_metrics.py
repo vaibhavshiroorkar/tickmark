@@ -9,7 +9,7 @@ from tickmark.answer.metrics import (
     metrics_to_csv,
 )
 from tickmark.ingest.chunking import Chunk
-from tickmark.search.store import SearchHit
+from tickmark.search.fusion import SearchHit
 
 PAGES = {
     30: "Revenue from operations 1,36,592 1,28,933 5.9 1,62,990 1,53,670 6.1",

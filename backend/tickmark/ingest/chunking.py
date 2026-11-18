@@ -1,13 +1,10 @@
 """Split pages into overlapping chunks. A chunk never crosses a page boundary,
 so every chunk can cite exactly one page."""
 
-import argparse
 import re
-import statistics
 from dataclasses import dataclass
-from pathlib import Path
 
-from tickmark.ingest.extract import Page, extract_pages
+from tickmark.ingest.extract import Page
 
 _WORD = re.compile(r"\S+")
 
@@ -55,27 +52,3 @@ def chunk_pages(doc_id: str, pages: list[Page], size: int = 1000,
             chunks.append(Chunk(f"{doc_id}:p{page.page_number}:c{i}", doc_id,
                                 page.page_number, piece))
     return chunks
-
-
-def _demo() -> None:
-    parser = argparse.ArgumentParser(description="Chunk a PDF and print stats.")
-    parser.add_argument("pdf", type=Path)
-    parser.add_argument("--page", type=int, default=30, help="page to show chunks for")
-    args = parser.parse_args()
-
-    chunks = chunk_pages("demo", extract_pages(args.pdf))
-    lengths = [len(c.text) for c in chunks]
-    per_page: dict[int, int] = {}
-    for c in chunks:
-        per_page[c.page_number] = per_page.get(c.page_number, 0) + 1
-    print(f"{len(chunks)} chunks from {len(per_page)} pages")
-    print(f"chars per chunk: median {statistics.median(lengths):.0f}, "
-          f"min {min(lengths)}, max {max(lengths)}")
-    print(f"chunks per page: median {statistics.median(per_page.values()):.0f}, "
-          f"max {max(per_page.values())}")
-    for c in (c for c in chunks if c.page_number == args.page):
-        print(f"\n--- {c.chunk_id} ({len(c.text)} chars) ---\n{c.text[:160]} ... {c.text[-120:]}")
-
-
-if __name__ == "__main__":
-    _demo()

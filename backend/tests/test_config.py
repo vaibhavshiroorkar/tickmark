@@ -36,3 +36,31 @@ def test_default_data_dir_is_repo_data(monkeypatch):
     monkeypatch.delenv("TICKMARK_DATA_DIR", raising=False)
     s = config.get_settings(env_file=None)
     assert s.data_dir == Path(config.REPO_ROOT) / "data"
+
+
+@pytest.mark.parametrize(("raw", "expected"), [("", False), ("false", False), ("0", False),
+                                               ("true", True), ("1", True), ("TRUE", True)])
+def test_demo_flag(monkeypatch, raw, expected):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("TICKMARK_DEMO", raw)
+    assert config.get_settings(env_file=None).demo is expected
+
+
+def test_demo_flag_rejects_other_values(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("TICKMARK_DEMO", "yes please")
+    with pytest.raises(RuntimeError, match="TICKMARK_DEMO"):
+        config.get_settings(env_file=None)
+
+
+def test_static_dir_unset_means_no_ui(monkeypatch):
+    monkeypatch.delenv("TICKMARK_STATIC_DIR", raising=False)
+    assert config.static_dir() is None
+
+
+def test_static_dir_needs_an_index_html(monkeypatch, tmp_path):
+    monkeypatch.setenv("TICKMARK_STATIC_DIR", str(tmp_path))
+    with pytest.raises(RuntimeError, match="index.html"):
+        config.static_dir()
+    (tmp_path / "index.html").write_text("<!doctype html>", encoding="utf-8")
+    assert config.static_dir() == tmp_path

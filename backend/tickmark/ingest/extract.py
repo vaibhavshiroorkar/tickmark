@@ -1,8 +1,6 @@
 """Page-wise text extraction. Every piece of text keeps the page it came from."""
 
-import argparse
 import logging
-import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -42,30 +40,3 @@ def extract_pages(pdf_path: Path) -> list[Page]:
             pages.append(Page(page_number=i, text=text, method="text" if text else "empty"))
             page.close()  # frees the page's parsed objects; big reports otherwise use GBs
     return pages
-
-
-def _demo() -> None:
-    parser = argparse.ArgumentParser(description="Extract a PDF page by page.")
-    parser.add_argument("pdf", type=Path)
-    parser.add_argument("--find", default="Revenue from operations",
-                        help="show the first pages containing this text")
-    args = parser.parse_args()
-
-    start = time.perf_counter()
-    pages = extract_pages(args.pdf)
-    secs = time.perf_counter() - start
-
-    empty = [p.page_number for p in pages if p.method == "empty"]
-    chars = sum(len(p.text) for p in pages)
-    print(f"{args.pdf.name}: {len(pages)} pages, {chars:,} chars, {secs:.1f}s")
-    print(f"empty pages ({len(empty)}): {empty[:20]}{' ...' if len(empty) > 20 else ''}")
-
-    hits = [p for p in pages if args.find.lower() in p.text.lower()]
-    print(f"\npages containing {args.find!r}: {[p.page_number for p in hits][:15]}")
-    for p in hits[:2]:
-        i = p.text.lower().index(args.find.lower())
-        print(f"\n--- page {p.page_number} ---\n{p.text[max(0, i - 100): i + 300]}")
-
-
-if __name__ == "__main__":
-    _demo()

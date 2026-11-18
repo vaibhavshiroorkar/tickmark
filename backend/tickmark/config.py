@@ -24,6 +24,7 @@ class Settings:
     data_dir: Path
     embed_model: str
     gemini_fallback_models: tuple[str, ...] = DEFAULT_FALLBACK_MODELS
+    demo: bool = False  # public demo: no uploads, no re-extraction
 
     @property
     def chroma_dir(self) -> Path:
@@ -32,6 +33,26 @@ class Settings:
     @property
     def docs_dir(self) -> Path:
         return self.data_dir / "docs"
+
+
+def _flag(name: str) -> bool:
+    raw = os.environ.get(name, "").strip().lower()
+    if raw in ("", "0", "false"):
+        return False
+    if raw in ("1", "true"):
+        return True
+    raise RuntimeError(f"{name} must be true or false, not {raw!r}")
+
+
+def static_dir() -> Path | None:
+    """The built React app to serve, if TICKMARK_STATIC_DIR is set (single-container deploy)."""
+    raw = os.environ.get("TICKMARK_STATIC_DIR")
+    if not raw:
+        return None
+    path = Path(raw)
+    if not (path / "index.html").exists():
+        raise RuntimeError(f"TICKMARK_STATIC_DIR={raw} has no index.html")
+    return path
 
 
 def get_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
@@ -52,4 +73,5 @@ def get_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
         embed_model=os.environ.get("TICKMARK_EMBED_MODEL", DEFAULT_EMBED_MODEL),
         gemini_fallback_models=(tuple(m.strip() for m in fallbacks.split(",") if m.strip())
                                 if fallbacks is not None else DEFAULT_FALLBACK_MODELS),
+        demo=_flag("TICKMARK_DEMO"),
     )

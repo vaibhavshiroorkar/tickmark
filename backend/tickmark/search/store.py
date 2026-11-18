@@ -1,6 +1,5 @@
 """Chunk embeddings in ChromaDB, searched one document at a time."""
 
-from dataclasses import dataclass
 from pathlib import Path
 
 import chromadb
@@ -9,39 +8,17 @@ from langchain_core.embeddings import Embeddings
 from langchain_huggingface import HuggingFaceEmbeddings
 
 from tickmark.ingest.chunking import Chunk
+from tickmark.search.fusion import SearchHit, rrf_merge
 from tickmark.search.glossary import expand_query
 from tickmark.search.keyword import KeywordIndex
 
 # Chroma rejects very large add() calls; 500 also keeps memory flat.
 _BATCH = 500
-# Standard RRF constant (Cormack et al., 2009). It flattens the gap between
-# rank 1 and rank 2 so one list cannot dominate the fused order.
-_RRF_K = 60
 
 
-@dataclass(frozen=True)
-class SearchHit:
-    chunk: Chunk
-    # "vector": cosine similarity in [0, 1]. "keyword": raw BM25 score.
-    # "both"/fused results: reciprocal-rank-fusion score.
-    score: float
-    source: str = "vector"
-
-
-def rrf_merge(ranked_lists: list[list[Chunk]], k: int) -> list[tuple[Chunk, float]]:
-    """Reciprocal rank fusion: each list adds 1 / (60 + rank) to a chunk.
-
-    Uses ranks, not raw scores, because cosine similarity and BM25 scores are
-    on different scales and cannot be added directly.
-    """
-    fused: dict[str, float] = {}
-    by_id: dict[str, Chunk] = {}
-    for ranked in ranked_lists:
-        for rank, chunk in enumerate(ranked, start=1):
-            fused[chunk.chunk_id] = fused.get(chunk.chunk_id, 0.0) + 1 / (_RRF_K + rank)
-            by_id[chunk.chunk_id] = chunk
-    order = sorted(fused, key=fused.get, reverse=True)  # stable: ties keep first-seen order
-    return [(by_id[cid], fused[cid]) for cid in order[:k]]
+def _chunk(chunk_id: str, text: str, meta: dict) -> Chunk:
+    """A chunk rebuilt from what Chroma stores."""
+    return Chunk(chunk_id, meta["doc_id"], meta["page_number"], text)
 
 
 class VectorStore:
@@ -77,8 +54,7 @@ class VectorStore:
         results = self._db.similarity_search_with_relevance_scores(
             query, k=k, filter={"doc_id": doc_id})
         return [
-            SearchHit(Chunk(doc.id, doc.metadata["doc_id"], doc.metadata["page_number"],
-                            doc.page_content), round(score, 4))
+            SearchHit(_chunk(doc.id, doc.page_content, doc.metadata), round(score, 4))
             for doc, score in results
         ]
 
@@ -104,8 +80,8 @@ class VectorStore:
     def _keyword_index(self, doc_id: str) -> KeywordIndex:
         if doc_id not in self._keyword:
             got = self._db.get(where={"doc_id": doc_id}, include=["documents", "metadatas"])
-            chunks = [Chunk(cid, m["doc_id"], m["page_number"], text)
-                      for cid, text, m in zip(got["ids"], got["documents"], got["metadatas"])]
+            chunks = [_chunk(cid, text, meta) for cid, text, meta in
+                      zip(got["ids"], got["documents"], got["metadatas"], strict=True)]
             self._keyword[doc_id] = KeywordIndex(chunks)
         return self._keyword[doc_id]
 

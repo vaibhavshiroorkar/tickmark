@@ -1,9 +1,13 @@
+import tomllib
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
 from tickmark.answer.llm import RawAnswer
 from tickmark.answer.metrics import METRICS, MetricExtraction, MetricsExtraction
-from tickmark.api import app as api
+from tickmark.api import deps
+from tickmark.api.app import app
 from tickmark.ingest.registry import DocRegistry
 from tickmark.search.store import VectorStore
 
@@ -36,19 +40,20 @@ def make_client(tmp_path, embeddings):
     registry = DocRegistry(tmp_path / "docs")
     metric_llm = CountingMetricLLM()
 
-    def _make(llm=None):
-        api.app.dependency_overrides = {
-            api.get_store: lambda: store,
-            api.get_registry: lambda: registry,
-            api.get_llm: lambda: llm or StubLLM(
+    def _make(llm=None, demo=False):
+        app.dependency_overrides = {
+            deps.get_store: lambda: store,
+            deps.get_registry: lambda: registry,
+            deps.get_llm: lambda: llm or StubLLM(
                 RawAnswer(answer="Net profit was 26,713 crore.", pages=[3],
                           insufficient=False)),
-            api.get_metric_llm: lambda: metric_llm,
+            deps.get_metric_llm: lambda: metric_llm,
+            deps.get_demo: lambda: demo,
         }
-        return TestClient(api.app)
+        return TestClient(app)
 
     yield _make
-    api.app.dependency_overrides = {}
+    app.dependency_overrides = {}
 
 
 def _upload(client, path, name="sample.pdf"):
@@ -58,6 +63,13 @@ def _upload(client, path, name="sample.pdf"):
 
 def test_health(make_client):
     assert make_client().get("/api/health").json()["status"] == "ok"
+
+
+def test_health_reports_the_package_version(make_client):
+    # Regression: __init__.py hard-coded 0.1.0 while pyproject.toml said 1.1.0.
+    pyproject = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml")
+                              .read_text(encoding="utf-8"))
+    assert make_client().get("/api/health").json()["version"] == pyproject["project"]["version"]
 
 
 def test_upload_then_list(make_client, sample_pdf):
@@ -128,7 +140,7 @@ def test_metrics_are_extracted_once_then_cached(make_client, sample_pdf):
     first = client.get(f"/api/documents/{doc_id}/metrics").json()
     assert len(first) == len(METRICS)
     assert first[0]["verified"] is True  # 26,713 is printed on page 3
-    metric_llm = api.app.dependency_overrides[api.get_metric_llm]()
+    metric_llm = app.dependency_overrides[deps.get_metric_llm]()
     calls = metric_llm.calls
     assert client.get(f"/api/documents/{doc_id}/metrics").json() == first
     assert metric_llm.calls == calls  # served from cache
@@ -151,3 +163,24 @@ def test_source_pdf_is_served(make_client, sample_pdf):
     assert r.status_code == 200
     assert r.headers["content-type"] == "application/pdf"
     assert r.content.startswith(b"%PDF-")
+
+
+def test_demo_turns_uploads_off(make_client, sample_pdf):
+    r = _upload(make_client(demo=True), sample_pdf)
+    assert r.status_code == 403
+    assert "demo" in r.json()["detail"]
+
+
+def test_demo_serves_the_cached_snapshot_on_refresh(make_client, sample_pdf):
+    doc_id = _upload(make_client(), sample_pdf).json()["doc_id"]
+    client = make_client(demo=True)
+    first = client.get(f"/api/documents/{doc_id}/metrics").json()
+    metric_llm = app.dependency_overrides[deps.get_metric_llm]()
+    calls = metric_llm.calls
+    assert client.get(f"/api/documents/{doc_id}/metrics?refresh=true").json() == first
+    assert metric_llm.calls == calls  # refresh ignored: no Gemini call
+
+
+def test_health_says_whether_demo_is_on(make_client):
+    assert make_client(demo=True).get("/api/health").json()["demo"] is True
+    assert make_client().get("/api/health").json()["demo"] is False

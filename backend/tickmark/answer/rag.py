@@ -5,14 +5,13 @@ that every cited page was actually retrieved. The model is never trusted to
 cite correctly on its own.
 """
 
-import argparse
-import time
 from dataclasses import dataclass, field
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from tickmark.answer.context import format_context
 from tickmark.answer.numcheck import unverified_numbers
-from tickmark.search.store import SearchHit
+from tickmark.search.fusion import SearchHit
 
 INSUFFICIENT_MESSAGE = "This report does not contain enough evidence to answer that."
 
@@ -51,9 +50,8 @@ class Answer:
 
 
 def build_messages(question: str, hits: list[SearchHit]) -> list:
-    context = "\n\n".join(f"[page {h.chunk.page_number}]\n{h.chunk.text}" for h in hits)
     return [SystemMessage(SYSTEM_PROMPT),
-            HumanMessage(f"Context:\n\n{context}\n\nQuestion: {question}")]
+            HumanMessage(f"Context:\n\n{format_context(hits)}\n\nQuestion: {question}")]
 
 
 def _refusal(hits: list[SearchHit]) -> Answer:
@@ -85,30 +83,3 @@ def answer_question(store, llm, doc_id: str, question: str, k: int = 6,
     answer = raw.answer.strip()
     unverified = unverified_numbers(answer, page_texts, citations) if page_texts else []
     return Answer(answer, citations, False, hits, unverified)
-
-
-def _demo() -> None:
-    from tickmark.answer.llm import make_answer_llm
-    from tickmark.config import get_settings
-    from tickmark.search.store import VectorStore
-
-    parser = argparse.ArgumentParser(description="Ask questions about an ingested report.")
-    parser.add_argument("doc_id")
-    parser.add_argument("questions", nargs="+")
-    args = parser.parse_args()
-
-    s = get_settings()
-    store = VectorStore(s.chroma_dir, s.embed_model)
-    llm = make_answer_llm(s)
-    for q in args.questions:
-        start = time.perf_counter()
-        a = answer_question(store, llm, args.doc_id, q)
-        secs = time.perf_counter() - start
-        retrieved = sorted({h.chunk.page_number for h in a.sources})
-        print(f"\nQ: {q}\nA: {a.answer}")
-        print(f"   citations: {a.citations}  insufficient: {a.insufficient}  "
-              f"retrieved pages: {retrieved}  ({secs:.1f}s)")
-
-
-if __name__ == "__main__":
-    _demo()

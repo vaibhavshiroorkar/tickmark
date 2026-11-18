@@ -1,8 +1,13 @@
 """A small JSON registry of ingested documents and their full page text.
 
 Chroma holds chunks for search. The number check needs whole pages, so the
-full text of every page is kept here too.
+full text of every page is kept here too, next to the original PDF and the
+cached snapshot.
 """
+
+# Annotations are read lazily: DocRegistry.list would otherwise shadow the
+# builtin in list[dict] inside the class body.
+from __future__ import annotations
 
 import json
 import os
@@ -56,3 +61,11 @@ class DocRegistry:
     def page_texts(self, doc_id: str) -> dict[int, str]:
         raw = json.loads((self.doc_dir(doc_id) / "pages.json").read_text(encoding="utf-8"))
         return {p["page_number"]: p["text"] for p in raw}
+
+    def load_metrics(self, doc_id: str) -> list[dict] | None:
+        """The cached snapshot rows, or None if the snapshot was never built."""
+        path = self.doc_dir(doc_id) / "metrics.json"
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+    def save_metrics(self, doc_id: str, rows: list[dict]) -> None:
+        _write_json_atomic(self.doc_dir(doc_id) / "metrics.json", rows)

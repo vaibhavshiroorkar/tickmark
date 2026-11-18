@@ -3,7 +3,7 @@ import pytest
 from tickmark.answer.llm import RawAnswer
 from tickmark.answer.rag import INSUFFICIENT_MESSAGE, LLMOutputError, answer_question
 from tickmark.ingest.chunking import Chunk
-from tickmark.search.store import SearchHit
+from tickmark.search.fusion import SearchHit
 
 
 class FakeStore:

@@ -15,7 +15,9 @@ from dataclasses import dataclass
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
+from tickmark.answer.context import format_context
 from tickmark.answer.numcheck import find_numbers, unverified_numbers
+from tickmark.search.fusion import SearchHit
 
 
 @dataclass(frozen=True)
@@ -84,20 +86,19 @@ class Metric(MetricExtraction):
     verified: bool = False  # set by code: value printed on `page`, and `page` was retrieved
 
 
-def _gather(store, doc_id: str) -> list:
+def _gather(store, doc_id: str) -> list[SearchHit]:
     """Each metric's top passages, without duplicates, in page order."""
-    seen: dict[str, object] = {}
+    seen: dict[str, SearchHit] = {}
     for spec in METRICS:
         for h in store.hybrid_search(doc_id, spec.query, k=_PER_METRIC_K):
             seen.setdefault(h.chunk.chunk_id, h)
     return sorted(seen.values(), key=lambda h: (h.chunk.page_number, h.chunk.chunk_id))
 
 
-def _messages(hits) -> list:
-    context = "\n\n".join(f"[page {h.chunk.page_number}]\n{h.chunk.text}" for h in hits)
+def _messages(hits: list[SearchHit]) -> list:
     wanted = "\n".join(f"- {s.name}: {s.hint}" for s in METRICS)
     return [SystemMessage(SYSTEM_PROMPT),
-            HumanMessage(f"Context:\n\n{context}\n\nMetrics to extract:\n{wanted}")]
+            HumanMessage(f"Context:\n\n{format_context(hits)}\n\nMetrics to extract:\n{wanted}")]
 
 
 def _is_verified(x: MetricExtraction, retrieved: set[int], page_texts: dict[int, str]) -> bool:

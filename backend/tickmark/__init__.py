@@ -1,3 +1,6 @@
-"""Tickmark backend."""
+"""Tickmark backend: annual report in, cited answers and a checked snapshot out."""
 
-__version__ = "0.1.0"
+from importlib.metadata import version
+
+# pyproject.toml is the one place the version is written.
+__version__ = version("tickmark")
