@@ -16,18 +16,32 @@ export default function Home({ docs, onUpload, uploading, onOpenReport }) {
           The key figures from an annual report, each linked to the page that prints it.
         </h2>
         <p className="home-lede">
-          Upload a company's annual report as a PDF. Tickmark pulls out revenue, profit, EPS and
-          borrowings, checks every value against its page, and answers your questions with page
-          references.
+          {onUpload ? "Upload a company's annual report as a PDF. " : ""}
+          Tickmark pulls out revenue, profit, EPS and borrowings, checks every value against its
+          page, and answers your questions with page references.
         </p>
+        {!onUpload && (
+          <p className="home-note">
+            This public demo has the Infosys 2024-25 report loaded and uploads turned off. To try
+            your own reports, run Tickmark on your machine from the{" "}
+            <a href="https://github.com/vaibhavshiroorkar/Tickmark">GitHub repo</a>.
+          </p>
+        )}
 
         <div className="home-actions">
-          {picker}
-          <button className="primary" onClick={openPicker} disabled={Boolean(uploading)}>
-            {uploading ? `Reading ${uploading}...` : "Upload a PDF"}
-          </button>
+          {onUpload && (
+            <>
+              {picker}
+              <button className="primary" onClick={openPicker} disabled={Boolean(uploading)}>
+                {uploading ? `Reading ${uploading}...` : "Upload a PDF"}
+              </button>
+            </>
+          )}
           {example && (
-            <button className="text-button" onClick={() => onOpenReport(example.doc_id)}>
+            <button
+              className={onUpload ? "text-button" : "primary"}
+              onClick={() => onOpenReport(example.doc_id)}
+            >
               Open the Infosys report
             </button>
           )}

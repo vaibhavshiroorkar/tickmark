@@ -18,6 +18,8 @@ Tickmark accepts uploaded files, loads a downloaded model and holds an API key.
 | Prompt injection inside a PDF steers the LLM | Assumed | Answers must cite retrieved pages; numbers checked against pages; no tools given to the LLM | Partly planned |
 | Downloaded embedding model is tampered with | Assumed low | Pulled from the official Hugging Face repo by name | Open |
 | API open to anyone on the network | Verified (no auth) | Bind to localhost for dev; auth is a non-goal for v1 | Accepted for v1 |
+| Public demo visitors use up the Gemini quota | Assumed | `TICKMARK_DEMO=true` on the Space: uploads return 403 and the snapshot is never re-extracted (verified by tests). Questions still call Gemini; the free tier's own limits cap the cost at zero, and a 429 is shown as a plain message | Done; no per-visitor rate limit |
+| Key leaks through the Space | Assumed | Stored as a Space secret, read from the environment; the deploy script uploads only code and the demo report, never `.env` | Done |
 
 ## Reporting a problem
 

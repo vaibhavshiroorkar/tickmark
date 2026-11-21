@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { askQuestion, listDocuments, uploadDocument } from "./api.js";
+import { askQuestion, getHealth, listDocuments, uploadDocument } from "./api.js";
 import Home from "./components/Home.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import SourcePane from "./components/SourcePane.jsx";
@@ -15,11 +15,16 @@ export default function App() {
   const [active, setActive] = useState(null);
   const [uploading, setUploading] = useState(null); // filename while an upload runs
   const [error, setError] = useState(null);
+  // The public demo turns uploads and re-extraction off; the server says so.
+  const [demo, setDemo] = useState(false);
 
   useEffect(() => {
     // No report is opened on load: the home screen comes first.
     listDocuments()
       .then(setDocs)
+      .catch((e) => setError(e.message));
+    getHealth()
+      .then((h) => setDemo(h.demo))
       .catch((e) => setError(e.message));
   }, []);
 
@@ -81,7 +86,7 @@ export default function App() {
         activeId={activeId}
         onSelect={selectDoc}
         onHome={() => selectDoc(null)}
-        onUpload={handleUpload}
+        onUpload={demo ? null : handleUpload}
         uploading={uploading}
       />
       <div className="workspace">
@@ -95,6 +100,7 @@ export default function App() {
           <div className="panes">
             <Thread
               doc={doc}
+              demo={demo}
               messages={messages}
               active={active}
               onAsk={handleAsk}
@@ -104,7 +110,7 @@ export default function App() {
             <SourcePane docId={activeId} page={active?.page} passages={active?.passages} />
           </div>
         ) : (
-          <Home docs={docs} onUpload={handleUpload} uploading={uploading} onOpenReport={selectDoc} />
+          <Home docs={docs} onUpload={demo ? null : handleUpload} uploading={uploading} onOpenReport={selectDoc} />
         )}
       </div>
     </div>

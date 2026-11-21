@@ -44,9 +44,11 @@ export default function Sidebar({ docs, activeId, onSelect, onHome, onUpload, up
         </ul>
       )}
 
-      <button className="upload" onClick={openPicker} disabled={Boolean(uploading)}>
-        Upload PDF
-      </button>
+      {onUpload && (
+        <button className="upload" onClick={openPicker} disabled={Boolean(uploading)}>
+          Upload PDF
+        </button>
+      )}
 
       {uploading && (
         <div className="upload-status" role="status">

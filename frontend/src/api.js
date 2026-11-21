@@ -22,6 +22,8 @@ async function request(path, options = {}) {
   throw new Error(detail);
 }
 
+export const getHealth = () => request("/api/health");
+
 export const listDocuments = () => request("/api/documents");
 
 export function uploadDocument(file) {

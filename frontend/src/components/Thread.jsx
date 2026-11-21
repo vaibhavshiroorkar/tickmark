@@ -55,7 +55,7 @@ function Exchange({ msg, activePage, onCite }) {
   );
 }
 
-export default function Thread({ doc, messages, active, onAsk, onCite, onOpenPage }) {
+export default function Thread({ doc, demo, messages, active, onAsk, onCite, onOpenPage }) {
   const [draft, setDraft] = useState("");
   const end = useRef(null);
   const busy = messages.some((m) => m.status === "pending");
@@ -79,7 +79,7 @@ export default function Thread({ doc, messages, active, onAsk, onCite, onOpenPag
       </header>
 
       <div className="exchanges" aria-live="polite">
-        <Snapshot docId={doc.doc_id} onOpenPage={onOpenPage} />
+        <Snapshot docId={doc.doc_id} canRefresh={!demo} onOpenPage={onOpenPage} />
 
         {messages.length === 0 && (
           <section className="starters" aria-labelledby="starters-title">

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Code layout: the Python package is now `tickmark`, grouped by pipeline stage into `ingest/`, `search/`, `answer/` and `api/`. The GitHub repo is renamed `Tickmark`. Env vars `FINDOC_*` become `TICKMARK_*`; the compose volume is now `tickmark-data`, so a Docker setup from 1.1.0 starts empty.
+- Cleanup: `api.py` split into app, routes, dependencies, error handlers and schemas; keyword search and the LLM module no longer need import workarounds; both prompts share one context formatter; the snapshot cache uses the registry's atomic write; command-line demos moved from library modules to `backend/scripts/` (`inspect_pdf.py`, `ingest.py`, `ask.py`). The backend image no longer installs Tesseract, which nothing used.
+- Fix: `/api/health` reported version 0.1.0; it now reads the installed package version (regression test added).
+- Public demo on a Hugging Face Space: one container where the API serves the React build (`TICKMARK_STATIC_DIR`), with `TICKMARK_DEMO=true` turning off uploads and snapshot re-extraction. The Infosys report is ingested at image build. Deploy with `scripts/deploy_space.ps1`.
+
 ## 1.1.0 - 2026-12-10
 
 - Renamed the app to Tickmark, after the marks auditors put on a figure once it is checked against its source, which is what the number check does. The Python package keeps the name `findoc` and the GitHub repo keeps `FinDocAI`.

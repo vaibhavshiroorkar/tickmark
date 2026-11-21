@@ -1,8 +1,12 @@
 # Tickmark
 
-[![CI](https://github.com/vaibhavshiroorkar/FinDocAI/actions/workflows/ci.yml/badge.svg)](https://github.com/vaibhavshiroorkar/FinDocAI/actions/workflows/ci.yml)
+[![CI](https://github.com/vaibhavshiroorkar/Tickmark/actions/workflows/ci.yml/badge.svg)](https://github.com/vaibhavshiroorkar/Tickmark/actions/workflows/ci.yml)
 
-Annual report in, analyst-ready company snapshot out. (The repo keeps the project's first name, FinDocAI.)
+Annual report in, analyst-ready company snapshot out.
+
+Live demo, with the Infosys 2024-25 report loaded:
+[huggingface.co/spaces/vaibhavshiroorkar/tickmark-app](https://huggingface.co/spaces/vaibhavshiroorkar/tickmark-app).
+It sleeps when idle, so the first visit can take about a minute.
 
 Upload a company's annual report (PDF). Tickmark builds a snapshot of the key
 figures (revenue, operating profit, net profit, EPS, borrowings), each with its
@@ -84,6 +88,32 @@ If port 8080 is taken, set another one first:
 ```powershell
 $env:TICKMARK_PORT = "8090"
 ```
+
+## Code layout
+
+```
+backend/tickmark/
+  ingest/    PDF -> pages -> chunks, and the record of each report
+  search/    vector + BM25 keyword search, rank fusion, finance glossary
+  answer/    Gemini calls, cited answers, the snapshot, the number check
+  api/       FastAPI app, routes, dependencies, error mapping
+backend/scripts/   command-line tools: inspect a PDF, ingest, ask, compare search
+frontend/src/      React app (components/ holds one file per panel)
+deploy/space/      the Hugging Face Space image
+```
+
+## Deploy
+
+The public demo runs as one container on a Hugging Face Space: the API serves
+the React build, `TICKMARK_DEMO=true` turns uploads and re-extraction off, and
+the Infosys report is ingested at build time. Deploy with:
+
+```powershell
+powershell -File scripts/deploy_space.ps1
+```
+
+It needs `hf auth login` once, and `GEMINI_API_KEY` added as a secret in the
+Space's settings. The key never leaves this machine otherwise.
 
 ## Test
 

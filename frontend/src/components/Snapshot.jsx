@@ -4,7 +4,7 @@ import MetricsTable, { describeRows } from "./MetricsTable.jsx";
 
 // Five headline metrics for the report. Each value links to its page and
 // says whether code found it printed there.
-export default function Snapshot({ docId, onOpenPage }) {
+export default function Snapshot({ docId, canRefresh, onOpenPage }) {
   const [state, setState] = useState({ status: "idle" });
 
   useEffect(() => setState({ status: "idle" }), [docId]);
@@ -33,7 +33,9 @@ export default function Snapshot({ docId, onOpenPage }) {
         {state.status === "done" && (
           <span className="snapshot-actions">
             <a href={metricsCsvUrl(docId)}>Download CSV</a>
-            <button className="text-button" onClick={() => load(true)}>Extract again</button>
+            {canRefresh && (
+              <button className="text-button" onClick={() => load(true)}>Extract again</button>
+            )}
           </span>
         )}
       </header>
