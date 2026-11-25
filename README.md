@@ -4,10 +4,6 @@
 
 Annual report in, analyst-ready company snapshot out.
 
-Live demo, with the Infosys 2024-25 report loaded:
-[huggingface.co/spaces/vaibhavshiroorkar/tickmark-app](https://huggingface.co/spaces/vaibhavshiroorkar/tickmark-app).
-It sleeps when idle, so the first visit can take about a minute.
-
 Upload a company's annual report (PDF). Tickmark builds a snapshot of the key
 figures (revenue, operating profit, net profit, EPS, borrowings), each with its
 unit, period and page, and checks that every value is printed on the page it
@@ -104,9 +100,11 @@ deploy/space/      the Hugging Face Space image
 
 ## Deploy
 
-The public demo runs as one container on a Hugging Face Space: the API serves
-the React build, `TICKMARK_DEMO=true` turns uploads and re-extraction off, and
-the Infosys report is ingested at build time. Deploy with:
+A public demo can run as one container on a Hugging Face Docker Space: the API
+serves the React build, `TICKMARK_DEMO=true` turns uploads and re-extraction
+off, and the Infosys report is ingested at build time. Docker Spaces need a
+Hugging Face PRO subscription (checked 2026-12-10), so no demo is live yet.
+Deploy with:
 
 ```powershell
 powershell -File scripts/deploy_space.ps1

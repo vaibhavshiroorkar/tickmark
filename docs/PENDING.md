@@ -4,7 +4,7 @@ Checkpoints from the [plan](superpowers/plans/2026-12-10-findoc-ai.md). Each one
 
 ## Tonight (submission 2026-12-10)
 
-- [ ] Hugging Face Space `vaibhavshiroorkar/tickmark-app`: the user adds `GEMINI_API_KEY` as a secret in the Space settings (Claude must not enter keys). Until then the app fails at startup asking for the key. Then check a question end to end on the live Space.
+- [ ] Hosting is blocked: creating the Docker Space `vaibhavshiroorkar/tickmark-app` failed with 402, "hosting Gradio and Docker Spaces on free cpu-basic requires a PRO subscription" (verified 2026-12-10). Options for the user: HF PRO (paid), another free host with enough RAM for PyTorch, or swap local embeddings for an embeddings API so the backend fits a 512 MB free tier. Once a host exists, add `GEMINI_API_KEY` as its secret (the user does this) and check a question end to end.
 - [ ] The Space `vaibhavshiroorkar/tickmark` holds the Deepfake Detection demo under a misleading name; the user may rename it (Space settings) to match its title.
 - [ ] Per-visitor rate limit on the public demo's questions, if the shared Gemini quota runs out in practice.
 - [ ] Verify upload through the UI by hand (the browser pane cannot pick local files; upload itself is verified through the API).
