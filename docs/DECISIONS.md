@@ -108,3 +108,33 @@ citations and figures are checked in code.
 
 Small (about 90 MB), fast on CPU, free, and well known. A finance-tuned or
 larger model may retrieve better; measure with the eval set before switching.
+
+## 2026-12-10: Hosting the public demo (proposed, awaiting the user's pick)
+
+Hugging Face Docker Spaces need PRO now (verified: creating one returned 402
+with that reason), so the free plan for the demo fell through.
+
+Criteria, in order: no cost; no card needed; enough RAM for the backend;
+little to run and patch; wake time a reviewer will tolerate.
+
+Measured on this machine: the backend uses 696 MB resident after warm-up with
+PyTorch (1.4 GB committed). PyTorch is there only to run MiniLM. A spike ran
+the same model through fastembed (ONNX Runtime): vectors matched exactly
+(cosine 1.000000 on four queries), and a process with every other app import,
+the model, a Chroma query and a BM25 index over the 1,512 Infosys chunks used
+237 MB.
+
+| Option | Cost | Card | RAM | Upkeep | Fits now? |
+|---|---|---|---|---|---|
+| Render free web service | Free, 750 h/month (verified, docs) | None (assumed) | 512 MB, 0.1 CPU (verified, docs) | None; sleeps after 15 min, wakes in about a minute (verified, docs) | Only after the fastembed swap |
+| Koyeb free instance | Free (docs); 2026 reports of a card hold (unknown) | Unknown | 512 MB, 0.1 vCPU (verified, docs) | None | Only after the swap |
+| Google Cloud Run | Free tier 240k vCPU-s, 450k GiB-s a month (verified, pricing page) | Billing account needed (assumed) | Up to several GB | Low | Yes, even with PyTorch |
+| Oracle Always Free VM | Free; reportedly halved to 2 OCPU / 12 GB in 2026 (assumed, news) | Needed (assumed) | 12 GB | High: a whole server | Yes |
+| Modal | 30 USD monthly credits (assumed, several sources) | Unclear | Configurable | Low | Yes |
+| Hugging Face PRO | Paid | Needed | 16 GB (assumed) | None; script ready | Yes |
+
+Recommendation: swap sentence-transformers for fastembed, then host on Render's
+free tier. The swap is lossless, removes PyTorch (a smaller image, faster
+builds) and leaves about 270 MB of headroom. Runner-up: Cloud Run, if a card
+on a billing account is acceptable. What would change it: the app going over
+512 MB on Render, or 0.1 CPU making answers too slow to demo.
