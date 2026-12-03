@@ -31,8 +31,7 @@ def sample_pdf(tmp_path) -> Path:
 @pytest.fixture(scope="session")
 def embeddings():
     # Loading the model is the slow part, so the whole test session shares one.
-    from langchain_huggingface import HuggingFaceEmbeddings
-
     from tickmark.config import DEFAULT_EMBED_MODEL
-    return HuggingFaceEmbeddings(model_name=DEFAULT_EMBED_MODEL,
-                                 encode_kwargs={"normalize_embeddings": True})
+    from tickmark.search.embeddings import FastEmbedEmbeddings
+
+    return FastEmbedEmbeddings(DEFAULT_EMBED_MODEL)

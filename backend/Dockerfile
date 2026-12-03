@@ -7,7 +7,7 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
     PATH="/app/.venv/bin:$PATH" \
-    HF_HOME=/models \
+    FASTEMBED_CACHE_PATH=/models \
     TICKMARK_DATA_DIR=/data
 
 # Dependencies first, so code changes do not reinstall them.
@@ -17,8 +17,8 @@ COPY tickmark ./tickmark
 RUN uv sync --frozen --no-dev
 
 # Bake the embedding model into the image: no download at startup.
-RUN python -c "from sentence_transformers import SentenceTransformer; \
-SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+RUN python -c "from fastembed import TextEmbedding; \
+TextEmbedding('sentence-transformers/all-MiniLM-L6-v2')"
 
 RUN useradd --create-home app && mkdir -p /data && chown app /data
 USER app

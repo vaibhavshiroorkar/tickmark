@@ -4,7 +4,7 @@ Checkpoints from the [plan](superpowers/plans/2026-12-10-findoc-ai.md). Each one
 
 ## Tonight (submission 2026-12-10)
 
-- [ ] Hosting is blocked: creating the Docker Space `vaibhavshiroorkar/tickmark-app` failed with 402, "hosting Gradio and Docker Spaces on free cpu-basic requires a PRO subscription" (verified 2026-12-10). Options for the user: HF PRO (paid), another free host with enough RAM for PyTorch, or swap local embeddings for an embeddings API so the backend fits a 512 MB free tier. Once a host exists, add `GEMINI_API_KEY` as its secret (the user does this) and check a question end to end.
+- [ ] Render deploy (user): create a free Render account, choose New, then Blueprint, pick the Tickmark repo, and paste `GEMINI_API_KEY` when asked. Claude then checks the live URL: health, the snapshot, one question, answer time at 0.1 CPU and memory in Render's metrics. Then add the live link to the README.
 - [ ] The Space `vaibhavshiroorkar/tickmark` holds the Deepfake Detection demo under a misleading name; the user may rename it (Space settings) to match its title.
 - [ ] Per-visitor rate limit on the public demo's questions, if the shared Gemini quota runs out in practice.
 - [ ] Verify upload through the UI by hand (the browser pane cannot pick local files; upload itself is verified through the API).

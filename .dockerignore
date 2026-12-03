@@ -1,0 +1,13 @@
+# Build context for deploy/Dockerfile is the repo root. Keep secrets, data and
+# local environments out of it.
+.env
+.git
+data
+**/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+backend/tests
+docs

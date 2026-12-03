@@ -1,0 +1,16 @@
+# Render Blueprint for the public demo: one free web service built from
+# deploy/Dockerfile. Render asks for GEMINI_API_KEY when the Blueprint is
+# created; it is never stored in this repo.
+services:
+  - type: web
+    name: tickmark
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false

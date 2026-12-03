@@ -12,6 +12,8 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    env:
+      FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.cache/fastembed
     defaults:
       run:
         working-directory: backend
@@ -23,12 +25,12 @@ jobs:
           version: "0.10.11"
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
-      # The tests embed text with MiniLM (about 90 MB from Hugging Face).
-      # No Gemini key is needed: every LLM call in the tests is faked.
+      # The tests embed text with MiniLM through fastembed (about 90 MB from
+      # Hugging Face). No Gemini key is needed: every LLM call is faked.
       - uses: actions/cache@v6
         with:
-          path: ~/.cache/huggingface
-          key: hf-all-MiniLM-L6-v2
+          path: .cache/fastembed
+          key: fastembed-all-MiniLM-L6-v2
       - name: Lock file is current
         run: uv lock --check
       - name: Lint (ruff)

@@ -5,9 +5,9 @@ from pathlib import Path
 import chromadb
 from langchain_chroma import Chroma
 from langchain_core.embeddings import Embeddings
-from langchain_huggingface import HuggingFaceEmbeddings
 
 from tickmark.ingest.chunking import Chunk
+from tickmark.search.embeddings import FastEmbedEmbeddings
 from tickmark.search.fusion import SearchHit, rrf_merge
 from tickmark.search.glossary import expand_query
 from tickmark.search.keyword import KeywordIndex
@@ -24,9 +24,7 @@ def _chunk(chunk_id: str, text: str, meta: dict) -> Chunk:
 class VectorStore:
     def __init__(self, chroma_dir: Path, embed_model: str,
                  embeddings: Embeddings | None = None):
-        # Normalised vectors make cosine similarity a plain dot product.
-        self._embeddings = embeddings or HuggingFaceEmbeddings(
-            model_name=embed_model, encode_kwargs={"normalize_embeddings": True})
+        self._embeddings = embeddings or FastEmbedEmbeddings(embed_model)
         self._db = Chroma(
             collection_name="chunks",
             embedding_function=self._embeddings,

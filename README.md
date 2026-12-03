@@ -21,7 +21,7 @@ Inside a report: the snapshot, a cited answer, and the cited page open beside it
 
 1. **Extract** each page's text with pdfplumber, keeping PDF page numbers.
 2. **Chunk** into 1000-character passages that never cross a page.
-3. **Search** with both embeddings (all-MiniLM-L6-v2 in ChromaDB) and BM25
+3. **Search** with both embeddings (all-MiniLM-L6-v2 through fastembed, in ChromaDB) and BM25
    keywords, merged with reciprocal rank fusion. A small finance glossary adds
    report wording ("net profit" also searches "profit for the year").
 4. **Answer** with Gemini through LangChain, as structured output: the answer,
@@ -46,8 +46,8 @@ Verified in the UI on 2026-12-10:
 | Total borrowings | none: debt is lease liabilities only | 262 | not applicable |
 
 Off-topic questions (the FIFA World Cup, a fiscal 2030 forecast) are refused.
-Hybrid search found the answer passage for 8 of 9 labelled questions, against
-7 of 9 for vector search alone (`backend/scripts/compare_search.py`). Known
+Hybrid search found the answer passage for 8 of 10 labelled questions, against
+7 of 10 for vector search alone (`backend/scripts/compare_search.py`). Known
 miss: the employee count gets a false refusal.
 
 ## Run
@@ -72,8 +72,7 @@ cd frontend; npm install; npm run dev
 ```
 
 With Docker, both in one command, on http://localhost:8080. It needs the same
-`.env` with `GEMINI_API_KEY`. The first build takes several minutes and the
-backend image is about 5 GB (CPU PyTorch and the embedding model).
+`.env` with `GEMINI_API_KEY`. The first build takes a few minutes.
 
 ```powershell
 docker compose up --build
@@ -95,23 +94,30 @@ backend/tickmark/
   api/       FastAPI app, routes, dependencies, error mapping
 backend/scripts/   command-line tools: inspect a PDF, ingest, ask, compare search
 frontend/src/      React app (components/ holds one file per panel)
-deploy/space/      the Hugging Face Space image
+deploy/           the public demo's image and its build-time seed step
 ```
 
 ## Deploy
 
-A public demo can run as one container on a Hugging Face Docker Space: the API
-serves the React build, `TICKMARK_DEMO=true` turns uploads and re-extraction
-off, and the Infosys report is ingested at build time. Docker Spaces need a
-Hugging Face PRO subscription (checked 2026-12-10), so no demo is live yet.
-Deploy with:
+The public demo is one free [Render](https://render.com) web service, set up by
+[render.yaml](render.yaml). The API serves the React build,
+`TICKMARK_DEMO=true` turns uploads and re-extraction off, and the image
+ingests the Infosys report at build time from the repo's `demo-data` release.
+It runs in 512 MB: the container used 359 MB after a question under a 512 MB
+limit. Free services sleep after 15 minutes idle and take about a minute to
+wake.
+
+To deploy: in Render, choose New, then Blueprint, pick this repo, and paste
+`GEMINI_API_KEY` when asked. Pushes to `main` redeploy it. To try the same
+image locally:
 
 ```powershell
-powershell -File scripts/deploy_space.ps1
+docker build -f deploy/Dockerfile -t tickmark-demo .
 ```
 
-It needs `hf auth login` once, and `GEMINI_API_KEY` added as a secret in the
-Space's settings. The key never leaves this machine otherwise.
+```powershell
+docker run --rm -p 8080:10000 --env-file .env tickmark-demo
+```
 
 ## Test
 

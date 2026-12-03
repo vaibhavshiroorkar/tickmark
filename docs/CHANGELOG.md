@@ -2,10 +2,14 @@
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-10
+
+- Embeddings run through fastembed (ONNX Runtime) instead of sentence-transformers and PyTorch. Same MiniLM model and identical vectors (cosine 1.000000), so `compare_search.py` gives the same ranked pages as before (hybrid 8/10, vector 7/10). Backend memory fell from 696 MB to 387 MB at peak after a question; startup warm-up from about 30 s to 2 s; the test suite from 26 s to 11 s; the demo image is 1.94 GB.
+- Public demo on Render's free tier: `render.yaml` and `deploy/Dockerfile`. The image downloads the Infosys report and its recorded snapshot from the `demo-data` release, checks their SHA-256 and ingests the report at build time. Verified locally under a 512 MB limit: 359 MB after a question, uploads refused with 403, snapshot 4 of 4 verified.
 - Code layout: the Python package is now `tickmark`, grouped by pipeline stage into `ingest/`, `search/`, `answer/` and `api/`. The GitHub repo is renamed `Tickmark`. Env vars `FINDOC_*` become `TICKMARK_*`; the compose volume is now `tickmark-data`, so a Docker setup from 1.1.0 starts empty.
 - Cleanup: `api.py` split into app, routes, dependencies, error handlers and schemas; keyword search and the LLM module no longer need import workarounds; both prompts share one context formatter; the snapshot cache uses the registry's atomic write; command-line demos moved from library modules to `backend/scripts/` (`inspect_pdf.py`, `ingest.py`, `ask.py`). The backend image no longer installs Tesseract, which nothing used.
 - Fix: `/api/health` reported version 0.1.0; it now reads the installed package version (regression test added).
-- Single-container demo build for a Hugging Face Docker Space: the API serves the React build (`TICKMARK_STATIC_DIR`), and `TICKMARK_DEMO=true` turns off uploads and snapshot re-extraction. The Infosys report is ingested at image build. `scripts/deploy_space.ps1` deploys it. Verified locally in demo mode; not deployed, because Docker Spaces need HF PRO.
+- Demo mode for a public single-container deploy: the API serves the React build (`TICKMARK_STATIC_DIR`), and `TICKMARK_DEMO=true` turns off uploads and snapshot re-extraction. Hugging Face Docker Spaces turned out to need PRO, so the deploy moved to Render (1.2.0).
 
 ## 1.1.0 - 2026-12-10
 

@@ -109,7 +109,7 @@ citations and figures are checked in code.
 Small (about 90 MB), fast on CPU, free, and well known. A finance-tuned or
 larger model may retrieve better; measure with the eval set before switching.
 
-## 2026-12-10: Hosting the public demo (proposed, awaiting the user's pick)
+## 2026-12-10: Hosting the public demo on Render, with fastembed
 
 Hugging Face Docker Spaces need PRO now (verified: creating one returned 402
 with that reason), so the free plan for the demo fell through.
@@ -138,3 +138,8 @@ free tier. The swap is lossless, removes PyTorch (a smaller image, faster
 builds) and leaves about 270 MB of headroom. Runner-up: Cloud Run, if a card
 on a billing account is acceptable. What would change it: the app going over
 512 MB on Render, or 0.1 CPU making answers too slow to demo.
+
+Decided: the user chose the recommendation. After the swap, search gave the
+same ranked pages on all 10 labelled questions, and the demo container used
+359 MB after a question under a 512 MB limit (verified locally with Docker at
+0.5 CPU; Render's 0.1 CPU is not yet measured).
