@@ -4,7 +4,7 @@ Checkpoints from the [plan](superpowers/plans/2026-12-10-findoc-ai.md). Each one
 
 ## Tonight (submission 2026-12-10)
 
-- [ ] Render deploy (user): create a free Render account, choose New, then Blueprint, pick the Tickmark repo, and paste `GEMINI_API_KEY` when asked. Claude then checks the live URL: health, the snapshot, one question, answer time at 0.1 CPU and memory in Render's metrics. Then add the live link to the README.
+- [ ] Memory on Render is not yet read: the Metrics tab of the `tickmark` service in the Render dashboard (needs the user's sign-in). Locally the same image used 359 MB of 512 MB after a question.
 - [ ] The Space `vaibhavshiroorkar/tickmark` holds the Deepfake Detection demo under a misleading name; the user may rename it (Space settings) to match its title.
 - [ ] Per-visitor rate limit on the public demo's questions, if the shared Gemini quota runs out in practice.
 - [ ] Verify upload through the UI by hand (the browser pane cannot pick local files; upload itself is verified through the API).

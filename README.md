@@ -4,6 +4,8 @@
 
 Annual report in, analyst-ready company snapshot out.
 
+**Live demo: https://tickmark-7b8v.onrender.com** (the Infosys 2024-25 report, uploads off). It runs on a free tier, so the first visit after 15 idle minutes takes about a minute to wake.
+
 Upload a company's annual report (PDF). Tickmark builds a snapshot of the key
 figures (revenue, operating profit, net profit, EPS, borrowings), each with its
 unit, period and page, and checks that every value is printed on the page it
@@ -99,7 +101,7 @@ deploy/           the public demo's image and its build-time seed step
 
 ## Deploy
 
-The public demo is one free [Render](https://render.com) web service, set up by
+The [public demo](https://tickmark-7b8v.onrender.com) is one free [Render](https://render.com) web service, set up by
 [render.yaml](render.yaml). The API serves the React build,
 `TICKMARK_DEMO=true` turns uploads and re-extraction off, and the image
 ingests the Infosys report at build time from the repo's `demo-data` release.

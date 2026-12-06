@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The public demo is live at https://tickmark-7b8v.onrender.com (Render free tier, deployed from `render.yaml`). Checked on 2026-12-10: health reports 1.2.0 in demo mode, the snapshot has 4 of 4 figures verified, two questions were answered correctly with citations in 3.6 s and 14.2 s, and uploads are refused with 403.
+
 ## 1.2.0 - 2026-12-10
 
 - Embeddings run through fastembed (ONNX Runtime) instead of sentence-transformers and PyTorch. Same MiniLM model and identical vectors (cosine 1.000000), so `compare_search.py` gives the same ranked pages as before (hybrid 8/10, vector 7/10). Backend memory fell from 696 MB to 387 MB at peak after a question; startup warm-up from about 30 s to 2 s; the test suite from 26 s to 11 s; the demo image is 1.94 GB.
