@@ -61,7 +61,7 @@ Gemini API key in `.env`:
 copy .env.example .env
 ```
 
-Backend (port 8000):
+Backend (port 8000). Scanned PDFs also need [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) on the PATH; without it, text PDFs work and fully scanned ones are refused with a message saying why:
 
 ```powershell
 cd backend; uv sync; uv run uvicorn tickmark.api.app:app --port 8000
@@ -143,7 +143,7 @@ git config core.hooksPath .githooks
 - Table rows lose their column headers in plain-text extraction, so the model
   can misread which column a figure is from. The page check catches values that
   are not on the page, but not a value taken from the wrong column.
-- Scanned (image-only) pages have no text yet. OCR is planned.
+- Scanned pages are read with OCR (Tesseract), about 1 to 1.5 s a page. On five Infosys pages turned into fake scans, OCR kept 97% of the numbers on clean images and 82% on noisy ones, and all four headline figures (`backend/scripts/ocr_check.py` measures the clean case). A real scan can do worse, and a wrongly read digit makes the page check fail rather than pass. The public demo does not take uploads, so it does not run OCR.
 
 ## Docs
 

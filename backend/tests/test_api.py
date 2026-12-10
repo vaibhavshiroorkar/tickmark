@@ -82,6 +82,14 @@ def test_upload_then_list(make_client, sample_pdf):
     assert [d["doc_id"] for d in listed] == [body["doc_id"]]
 
 
+def test_scanned_upload_without_ocr_says_why(make_client, scan_only_pdf, monkeypatch):
+    from tickmark.ingest import ocr
+    monkeypatch.setattr(ocr, "ocr_available", lambda: False)
+    r = _upload(make_client(), scan_only_pdf)
+    assert r.status_code == 400
+    assert "scanned" in r.json()["detail"]
+
+
 def test_upload_rejects_non_pdf_bytes(make_client, tmp_path):
     fake = tmp_path / "fake.pdf"
     fake.write_bytes(b"hello, not a pdf")

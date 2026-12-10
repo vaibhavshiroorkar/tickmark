@@ -11,7 +11,7 @@ Checkpoints from the [plan](superpowers/plans/2026-12-10-findoc-ai.md). Each one
 - [ ] Gemini quota for submission and interviews: Flash's 20/day is too small to demo on. Options: wait for the reset (about 13:30 IST), use a second free project's key, or a paid tier (needs the user's approval).
 - [ ] The amber underline for unverified figures has not been seen live: no answer since the redesign had one. Check it the next time an answer has an unverified figure.
 - [ ] When the backend is down or still starting, the UI shows "Request failed (502)": Vite's proxy answers 502, and `api.js` only words network errors as "Cannot reach the Tickmark server". Map 502/503/504 to that message too, with a test (the frontend has no test runner yet).
-- [ ] Checkpoint 10 (optional): OCR fallback with Tesseract
+- [ ] OCR has no page or time limit: a 1,000-page scan would hold an upload request for 15 minutes or more. Cap scanned pages per upload, or move ingest to a background job. See SECURITY.md.
 - [ ] False refusal: "How many employees ... fiscal 2025?" refused although 3,23,578 is on p10, p37, p78, p124. Added to `compare_search.py`; check after the UI if time allows.
 - [ ] Tables flatten into rows and lose their column headers (Infosys p.30 puts standalone and consolidated FY25/FY24 on one line). The answer prompt now forbids labelling a figure unless the context states the label; this fixed one mislabelled "IFRS" figure on the net profit question. The number check cannot catch a value read from the wrong column. Real fix: table-aware extraction (below).
 

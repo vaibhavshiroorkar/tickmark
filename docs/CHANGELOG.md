@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- OCR for scanned pages (`tickmark.ingest.ocr`): a page with no text layer but an image is rendered at 300 dpi, cleaned (median filter, contrast stretch) and read with Tesseract, in parallel. Measured on five Infosys pages: 97.0% of numbers kept on clean renders, 81.9% on noisy fake scans (41.6% before the cleanup), all four headline figures found. A fully scanned PDF on a server without Tesseract is refused with a message saying why; a partly scanned one keeps its text pages and logs a warning. The backend image and CI install Tesseract again. `scripts/ocr_check.py` measures number accuracy.
 - The public demo is live at https://tickmark-7b8v.onrender.com (Render free tier, deployed from `render.yaml`). Checked on 2026-12-10: health reports 1.2.0 in demo mode, the snapshot has 4 of 4 figures verified, two questions were answered correctly with citations in 3.6 s and 14.2 s, and uploads are refused with 403.
 
 ## 1.2.0 - 2026-12-10

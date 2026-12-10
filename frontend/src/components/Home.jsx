@@ -63,7 +63,7 @@ export default function Home({ docs, onUpload, uploading, onOpenReport }) {
         </section>
 
         <p className="home-note">
-          Works on PDFs with a text layer. Scanned reports are not supported yet.
+          Scanned reports are read with OCR, which takes about a second a page.
         </p>
       </div>
     </main>

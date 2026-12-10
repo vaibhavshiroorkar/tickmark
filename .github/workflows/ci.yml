@@ -31,6 +31,9 @@ jobs:
         with:
           path: .cache/fastembed
           key: fastembed-all-MiniLM-L6-v2
+      # Without Tesseract the OCR test that reads a real scan is skipped.
+      - name: Install Tesseract
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr
       - name: Lock file is current
         run: uv lock --check
       - name: Lint (ruff)

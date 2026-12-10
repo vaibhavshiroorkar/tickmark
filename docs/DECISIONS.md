@@ -143,3 +143,28 @@ Decided: the user chose the recommendation. After the swap, search gave the
 same ranked pages on all 10 labelled questions, and the demo container used
 359 MB after a question under a 512 MB limit (verified locally with Docker at
 0.5 CPU; Render's 0.1 CPU is not yet measured).
+
+## 2026-12-10: OCR with Tesseract, with a cleanup step
+
+Scanned pages are read with Tesseract through pytesseract.
+
+| Option | Needs PyTorch | Installs as | License | Notes |
+|---|---|---|---|---|
+| Tesseract (pytesseract) | No (verified) | one apt package | Apache-2.0 | Named in the ValueAdd JD; already ran in the v1.0 image |
+| RapidOCR | No (assumed) | pip, ONNX models | Apache-2.0 | Runner-up: no system package, but models download at first run |
+| EasyOCR, Surya, docTR | Yes (assumed) | pip, large | mixed | Out: the backend just dropped PyTorch to fit a 512 MB host |
+
+Measured, not assumed, in a Linux container with Tesseract 5.5 on five
+Infosys pages (30, 31, 276, 277, 346), counting numbers kept against the
+text layer:
+
+| Input | Raw OCR | Median filter + contrast stretch | Black/white threshold |
+|---|---|---|---|
+| Clean render | 98.4% | 97.0% | not run |
+| Mild fake scan (tilt, blur, grey paper) | 96.2% | 95.1% | 80.8% |
+| Noisy fake scan (plus speckle) | 21.1% | 90.3% | 80.0% |
+
+The cleanup costs about a point on clean pages and saves the noisy ones, so it
+always runs. Fake scans are not real scans: the noisy-scan figure through the
+full ingest path was 81.9%. What would change this: a real scanned report
+where Tesseract does badly on tables; then try RapidOCR on the same pages.
