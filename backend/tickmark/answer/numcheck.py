@@ -64,3 +64,22 @@ def unverified_numbers(text: str, page_texts: dict[int, str],
         if _magnitude(raw) not in on_pages and raw not in flagged:
             flagged.append(raw)
     return flagged
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Check a sample answer against a mock report page.")
+    parser.add_argument("answer", nargs="?", help="Try your own sentence about revenue.")
+    args = parser.parse_args()
+
+    pages = {30: "Revenue from operations (INR crore) 1,62,990"}
+    print("Sample page 30:", pages[30])
+    answers = [args.answer] if args.answer is not None else [
+        "Revenue was INR 162,990 crore.",
+        "Revenue was INR 162,900 crore.",
+    ]
+    for answer in answers:
+        print("Answer:", answer)
+        missing = unverified_numbers(answer, pages, [30])
+        print("Missing from page 30:", ", ".join(missing) or "none")

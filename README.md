@@ -2,22 +2,38 @@
 
 [![CI](https://github.com/vaibhavshiroorkar/Tickmark/actions/workflows/ci.yml/badge.svg)](https://github.com/vaibhavshiroorkar/Tickmark/actions/workflows/ci.yml)
 
-Annual report in, analyst-ready company snapshot out.
+Tickmark extracts financial figures from annual report PDFs and links each one to its source page.
+It uses retrieval-augmented generation (RAG) to answer questions, then checks the numbers in each answer against the cited pages.
 
-**Live demo: https://tickmark-7b8v.onrender.com** (the Infosys 2024-25 report, uploads off). It runs on a free tier, so the first visit after 15 idle minutes takes about a minute to wake.
+**[Open the Infosys report](https://tickmark-7b8v.onrender.com/)** and look for revenue from operations.
+Click page 30. Can you find the same figure in the PDF?
+The demo uses the 2024-25 report with uploads off. The server can take a minute to start.
 
-Upload a company's annual report (PDF). Tickmark builds a snapshot of the key
-figures (revenue, operating profit, net profit, EPS, borrowings), each with its
-unit, period and page, and checks that every value is printed on the page it
-cites. Then you can ask questions in plain English. Answers cite their pages,
-and any figure that is not on a cited page is flagged. When the report does not
-hold the answer, Tickmark says so instead of guessing.
+![Tickmark showing a financial question, an answer and its cited PDF page side by side](docs/screenshots/answer-with-source.jpg)
 
-![Home screen: what the app does, and the Infosys snapshot as a worked example](docs/screenshots/home.png)
+## Try the number checker offline
 
-Inside a report: the snapshot, a cited answer, and the cited page open beside it.
+The clip shows three runs of the checker against a sample page.
 
-![Snapshot, a cited answer, and the cited page open beside it](docs/screenshots/answer-with-source.jpg)
+![Tickmark accepts a different comma format, flags a changed digit and misses a wrong label](docs/screenshots/number-check.gif)
+
+From the repo root, run this with Python 3.12. It needs no packages or API key.
+
+```sh
+cd backend
+python tickmark/answer/numcheck.py
+```
+
+The sample page prints `1,62,990`. The checker accepts `162,990` and flags `162,900`.
+Try changing the claim yourself.
+
+```sh
+python tickmark/answer/numcheck.py "Profit was INR 162,990 crore."
+```
+
+This passes the number check even though the page says *revenue*. A matching number alone cannot verify the label, year or unit.
+
+To try your own PDF, [run Tickmark locally](#run). The [home screen](docs/screenshots/home.png) shows the table you can export as CSV.
 
 ## How it works
 
